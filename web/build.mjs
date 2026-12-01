@@ -20,8 +20,8 @@ if (missing().length && fs.existsSync(path.join(root, 'tools/fetch-assets.mjs'))
 let pkg = {};
 try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch (e) { /* không có package.json */ }
 const deps = Object.assign({}, pkg.devDependencies, pkg.dependencies);
-const version = (name, def) => (/\d+\.\d+\.\d+/.exec(deps[name] || '') || [def])[0];
-for (const [name, file, def] of [['maplibre-gl', 'maplibre-gl.js', '4.7.1'], ['maplibre-gl', 'maplibre-gl.css', '4.7.1'], ['pmtiles', 'pmtiles.js', '3.2.1']]) {
+const version = (name, def) => /^[\^~]?\d+(\.\d+){0,2}$/.test(deps[name] || '') ? deps[name] : def;   // giữ nguyên dấu ^ ~ để CDN chọn bản mới nhất trong dải, như npm install
+for (const [name, file, def] of [['maplibre-gl', 'maplibre-gl.js', '^4.7.1'], ['maplibre-gl', 'maplibre-gl.css', '^4.7.1'], ['pmtiles', 'pmtiles.js', '^3.2.1']]) {
   const out = path.join(www, 'lib', file);
   if (fs.existsSync(out)) continue;
   const url = `${name}@${version(name, def)}/dist/${file}`;
