@@ -1,0 +1,13 @@
+{
+  "name": "bando-e07",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/geolocation": "^7.0.0",
+    "maplibre-gl": "4.7.1",
+    "pmtiles": "^3.0.0"
+  }
+}

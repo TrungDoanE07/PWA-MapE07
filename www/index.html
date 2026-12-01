@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Bản Đồ Trung Đoàn E07 </title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://rsapi.goong.io">
+<link rel="preconnect" href="https://tiles.openfreemap.org">
+<link rel="preconnect" href="https://tiles.goong.io">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2a2e;overflow:hidden}
+#map{position:absolute;inset:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;background:rgba(31,42,46,.93);color:#fff;font-size:14px;line-height:1.4;padding:9px 15px;border-radius:18px;z-index:9;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center}
+#toast.on{opacity:1}
+button{font:inherit;font-size:14px;padding:10px 8px;border:1px solid #b9c4c7;border-radius:8px;background:#f3f6f6;color:#1f2a2e}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1a73e8;outline-offset:1px}
+.maplibregl-ctrl-group button{width:44px;height:44px}
+.maplibregl-ctrl-top-right{margin-top:env(safe-area-inset-top,0px)}
+.maplibregl-ctrl-bottom-right{bottom:var(--sh,0px);margin-bottom:env(safe-area-inset-bottom,0px)}
+.hqm{width:30px;height:30px;cursor:pointer}   /* không đặt position: MapLibre tự đặt position:absolute để ghim bám đúng tọa độ */
+.hqm .ring{width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid #333;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hqm img{width:16px;height:16px;object-fit:contain}
+.hqm .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;padding:0 7px;border-radius:9px;color:#fff;font:700 12px/18px system-ui,sans-serif;border:1.5px solid #fff;white-space:nowrap}
+
+/* Nút "Lớp" + bảng chọn lớp (UBND...) */
+#lyr-btn{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:5;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+#lyr-btn svg{width:26px;height:26px;fill:#37474f}
+#lyr-btn.on{background:#0f766e}
+#lyr-btn.on svg{fill:#fff}
+#lyr{position:fixed;right:10px;top:calc(116px + env(safe-area-inset-top,0px));z-index:7;width:min(290px,calc(100vw - 20px));max-height:60vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.3);padding:6px 10px 10px}
+#lyr[hidden]{display:none}
+.lyr-h{font-weight:700;font-size:15px;padding:8px 0 4px}
+.lyr-it{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #e3e8e9;font-size:15px}
+.lyr-it input{width:24px;height:24px;flex:none;accent-color:#0f766e}
+.lyr-it .dt{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;flex:none}
+.lyr-it span:nth-of-type(2){flex:1}
+.lyr-it small{color:#5f6b70}
+
+/* Logo D1/D2/D3/E07 luôn nằm trên mọi thứ khác */
+.hqm{z-index:5}
+
+.tip{pointer-events:none}
+.tip .maplibregl-popup-content{padding:0;overflow:hidden;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.tipc{border-left:6px solid #dc2626;padding:8px 12px;font-size:13px;color:#5f6b70}
+.tipc b{display:block;font-size:15px;color:#1f2a2e}
+/* Thẻ thông tin (popup): dải màu đầu thẻ, tên to, nhãn tỉnh, nút lớn */
+.pcard .maplibregl-popup-content{padding:0;min-width:240px;border-radius:14px;overflow:hidden;box-shadow:0 4px 22px rgba(0,0,0,.38)}
+.pcard .maplibregl-popup-close-button{color:#fff;font-size:26px;width:38px;height:38px;line-height:32px;border-radius:0 14px 0 0}
+.pcard .maplibregl-popup-close-button:hover{background:rgba(0,0,0,.18)}
+.pc-h{display:flex;align-items:center;gap:10px;padding:12px 42px 12px 12px;color:#fff}
+.pc-logo{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.pc-logo img{width:30px;height:30px;object-fit:contain}
+.pc-t small{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.92}
+.pc-t b{display:block;font-size:19px;line-height:1.25}
+.pc-t i{display:block;font-style:normal;font-size:13px;line-height:1.3;opacity:.95;margin-top:2px}
+.pc-b{padding:10px 12px 12px}
+.pc-chip{display:inline-block;color:#fff;font-size:12px;font-weight:700;padding:3px 11px;border-radius:12px}
+.pc-line{margin-top:7px;font-size:13px;line-height:1.4;color:#44545a}
+.lyr-fn{display:block;width:100%;text-align:left;margin-top:6px;padding:10px;font-weight:700}
+.lyr-fn small{display:block;color:#5f6b70;font-weight:400}
+.pop{font-size:14px;line-height:1.45;max-width:240px}
+.pop button,.pc-b button{display:block;width:100%;margin-top:6px;padding:10px;font-size:14px}
+.pri{background:#1a73e8;border-color:#1a73e8;color:#fff;font-weight:700}
+.alt .rk{display:inline-block;min-width:22px;margin-right:6px;text-align:center;border-radius:50%;background:#1f2a2e;color:#fff;font-size:13px}
+.rp{position:fixed;left:8px;right:62px;top:calc(8px + env(safe-area-inset-top,0px));max-width:460px;background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.28);padding:8px;z-index:6}
+.rp[hidden],.sheet[hidden]{display:none}
+.rp-row{display:flex;gap:6px;margin-bottom:6px}
+.rp input,.rp select{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px;border:1px solid #b9c4c7;border-radius:8px}
+.rp button{padding:9px 10px;font-size:13px}
+#rp-sug{max-height:30vh;overflow:auto;font-size:14px;line-height:1.4}
+#rp-sug .it,#sheet .it{padding:9px 4px;border-top:1px solid #e3e8e9;cursor:pointer}
+#rp-sug .msg{padding:1px 4px 3px;color:#44545a}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.25);padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:6;font-size:14px;line-height:1.4}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:2px solid #d5dde0;border-radius:10px;margin:0 0 6px;cursor:pointer}
+.alt.sel{border-color:#1a73e8;background:#e8f0fe}
+.alt b{font-size:17px}
+.alt small{display:block;color:#44545a}
+.alt .tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#188038;color:#fff;font-size:11px}
+.alt .d{font-weight:700;font-size:16px;white-space:nowrap}
+#ed{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.3);padding:8px;z-index:8}
+#ed textarea{box-sizing:border-box;width:100%;height:118px;font:12px/1.4 ui-monospace,Consolas,monospace;border:1px solid #b9c4c7;border-radius:8px;padding:6px}
+#ed button{margin-top:6px;width:100%}
+#rp-sug .it small,#sheet .it small{display:block;color:#5f6b70}
+#rp-sug .it.srch{color:#1a73e8;font-weight:600}
+#loading{position:fixed;inset:0;z-index:20;background:#eef2f3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;transition:opacity .35s}
+#loading.off{opacity:0;pointer-events:none}
+#loading b{font-size:20px}
+#loading span{font-size:15px;color:#33454b}
+#loading small{font-size:13px;color:#5f6b70;max-width:300px}
+.spin{width:44px;height:44px;border:5px solid #cfd8dc;border-top-color:#0f766e;border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cal{border-top:1px dashed #b9c4c7;margin-top:8px;padding-top:8px;font-size:13px}
+.cal .out{white-space:pre-line;margin:4px 0}
+.cal input{width:84px;font:inherit;font-size:14px;padding:6px;border:1px solid #b9c4c7;border-radius:8px}
+.cal button{padding:6px 10px;font-size:13px;margin:2px 4px 2px 0}
+.lnk{display:block;width:100%;margin:2px 0 4px}
+/* ===== Giao diện kiểu Google Maps ===== */
+:root{--top:max(12px,env(safe-area-inset-top,0px));--bot:max(12px,env(safe-area-inset-bottom,0px));--gsh:0 1px 2px rgba(60,64,67,.3),0 2px 8px 2px rgba(60,64,67,.15)}
+html,body{overscroll-behavior:none;font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;background:#e8eaed;-webkit-tap-highlight-color:transparent}
+#sb{position:fixed;left:12px;right:12px;top:var(--top);z-index:6;max-width:520px;height:48px;padding:0 14px 0 8px;display:flex;align-items:center;gap:12px;border:0;border-radius:24px;background:#fff;box-shadow:var(--gsh);color:#5f6368;font-size:16px;text-align:left}
+#sb img{width:34px;height:34px;object-fit:contain;flex:none}
+#sb span{flex:1}
+#sb svg{width:26px;height:26px;fill:#1a73e8;flex:none}
+body:has(#rp:not([hidden])) #sb{display:none}
+.maplibregl-ctrl-top-right{margin-top:calc(var(--top) + 60px)}
+.maplibregl-ctrl-bottom-right{margin-bottom:var(--bot)}
+.maplibregl-ctrl-group{border-radius:22px;box-shadow:var(--gsh)}
+.maplibregl-ctrl-group button{width:44px;height:44px;border-radius:22px}
+#lyr-btn{top:calc(var(--top) + 60px + 64px);border-radius:50%;box-shadow:var(--gsh)}
+#lyr-btn svg{fill:#5f6368}
+#lyr-btn.on{background:#1a73e8}
+#lyr{top:calc(var(--top) + 60px + 64px + 52px);border-radius:16px;box-shadow:var(--gsh)}
+.lyr-h{color:#202124}
+.rp{left:12px;right:12px;top:var(--top);max-width:520px;padding:12px;border-radius:16px;box-shadow:var(--gsh)}
+.rp input,.rp select{border:0;background:#f1f3f4;border-radius:10px;padding:12px;font-size:16px}
+.rp button{border:0;background:#f1f3f4;border-radius:10px;padding:11px 12px;font-weight:500;color:#3c4043}
+.sheet{border-radius:20px 20px 0 0;box-shadow:0 -2px 12px rgba(60,64,67,.28);padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet::before{content:"";display:block;width:36px;height:4px;margin:0 auto 10px;border-radius:2px;background:#dadce0}
+.alt{border:1px solid #dadce0;border-radius:12px}
+.alt b{font-size:18px;color:#202124}
+.alt.sel b{color:#188038}
+.sheet button{border:0;border-radius:10px;background:#f1f3f4;padding:11px;font-weight:500;color:#1a73e8}
+#toast{bottom:calc(24px + var(--bot));border-radius:8px;background:#323232;font-size:14px}
+#loading{background:#fff;gap:14px}
+#loading img{width:104px;height:104px;object-fit:contain;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+#loading b{font-size:22px;color:#202124}
+#loading span{font-size:14px;color:#5f6368}
+.pcard .maplibregl-popup-content{border-radius:16px}
+#busy{position:fixed;inset:0;z-index:25;background:rgba(32,33,36,.35);display:flex;align-items:center;justify-content:center}
+#busy[hidden]{display:none}
+.bz{display:flex;align-items:center;gap:16px;background:#fff;border-radius:18px;padding:20px 28px;box-shadow:0 4px 24px rgba(0,0,0,.35);font-size:17px;font-weight:500;color:#202124;max-width:84%}
+.bz .spin{width:34px;height:34px;border-width:5px;border-top-color:#1a73e8;flex:none}
+.msg.ld{display:flex;align-items:center;gap:10px;font-weight:500;color:#1a73e8}
+.mini-spin{width:18px;height:18px;flex:none;border:3px solid #cfd8dc;border-top-color:#1a73e8;border-radius:50%;animation:sp .8s linear infinite}
+#sb.compact{right:auto;width:48px;padding:0;justify-content:center}
+#sb.compact span,#sb.compact img{display:none}
+#keybox{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#keybox[hidden]{display:none}
+.kb{background:#fff;border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:var(--gsh)}
+.kb b{font-size:18px;color:#202124}
+.kb p{margin:8px 0 12px;font-size:14px;line-height:1.45;color:#5f6368}
+.kb input{box-sizing:border-box;width:100%;border:0;background:#f1f3f4;border-radius:10px;padding:12px;font:inherit;font-size:16px}
+.kb-row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.kb button{border:0;border-radius:10px;padding:11px 16px;background:#f1f3f4;font-weight:500;color:#3c4043}
+.kb button.pri{background:#1a73e8;color:#fff}
+/* ===== Menu tìm kiếm: 3 trạng thái (điểm đến / chỉ đường / đơn vị gần nhất) ===== */
+.rp .fld{position:relative;flex:1;min-width:0;display:flex}
+.rp .fld input{width:100%;box-sizing:border-box;padding-right:40px}
+.rp .clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:transparent;font-size:17px;line-height:32px;color:#5f6368;display:none}
+.rp .fld.has .clr{display:block}
+.rp-act{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:6px}
+.rp .rp-act button{padding:13px 6px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
+#rp-near,#rp-go{background:#1a73e8}
+#rp-close{background:#d93025}
+#rp-near{grid-column:1/-1}#rp-go{grid-column:1/8}#rp-close{grid-column:8/-1}
+.rp.nearmode #rp-near{grid-column:1/9}.rp.nearmode #rp-close{grid-column:9/-1}.rp.nearmode #rp-go{display:none}
+.rp.routemode #rp-near{display:none}
+#rp-row-from,#rp-swap{display:none}
+.rp.routemode #rp-row-from{display:flex}.rp.routemode #rp-swap{display:block}
+.maplibregl-ctrl-bottom-right{top:calc(var(--top) + 60px + 64px + 52px);bottom:auto;margin-bottom:0}   /* nút "vị trí của tôi" thế chỗ nút mây cũ */
+.lyr-it.net{cursor:pointer}
+.lyr-it.net .nt{flex:1;font-weight:500}
+.lyr-it.net .nt small{display:block;font-weight:400;font-size:12px;color:#5f6b70}
+.lyr-it.net .sw{position:relative;width:46px;height:26px;flex:none}
+.lyr-it.net .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.lyr-it.net .sw i{position:absolute;inset:0;border-radius:13px;background:#b0b8bc;transition:background .2s}
+.lyr-it.net .sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.lyr-it.net .sw input:checked+i{background:#1a73e8}
+.lyr-it.net .sw input:checked+i::after{transform:translateX(20px)}
+/* ===== Chi tiết đường đi: danh sách từng lần rẽ ===== */
+.btn-row{display:flex;gap:8px;margin-top:6px}
+.btn-row button{flex:1;margin:0;width:auto}
+.btn-row #btn-det{flex:0 0 34%}
+.sheet.big{max-height:55vh}   /* xem chi tiết: bảng cao hơn để thấy nhiều bước */
+.stp-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;background:#fff;padding:2px 0 8px;border-bottom:1px solid #e3e8e9}
+.stp-h button{flex:none;padding:9px 12px;white-space:nowrap}
+.stp-h div{flex:1;min-width:0;line-height:1.3}
+.stp-h b{display:block;font-size:16px;color:#188038}
+.stp-h small{color:#5f6368}
+.stp{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #eef1f2;cursor:pointer}
+.stp.sel{background:#e8f0fe}
+.stp-ic{width:36px;height:36px;flex:none;border-radius:50%;background:#e8f0fe;color:#1a73e8;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
+.stp-ic i{display:block;font-style:normal;line-height:1}
+.stp-t{flex:1;min-width:0;font-size:15px;line-height:1.35;color:#202124}
+.stp-d{flex:none;font-size:13px;font-weight:700;color:#5f6368;white-space:nowrap}
+.stp-dot{width:18px;height:18px;border-radius:50%;background:#fbbc04;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 1px 6px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="loading"><img src="logo.png" alt="CSCS" width="104" height="104"><b>Bản đồ E07</b><div class="spin"></div><span id="load-sub">Đang tải bản đồ…</span></div>
+<button id="sb" aria-label="Nhập điểm đến"><img src="logo.png" alt=""><span>Nhập điểm đến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg></button>
+<div class="rp" id="rp" hidden>
+  <div class="rp-row" id="rp-row-from"><div class="fld"><input id="rp-from" placeholder="Điểm xuất phát" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" data-k="from" aria-label="Xóa điểm xuất phát">✕</button></div><button id="rp-me" aria-label="Dùng vị trí của tôi">Vị trí tôi</button></div>
+  <div class="rp-row"><div class="fld"><input id="rp-to" placeholder="Nhập điểm đến" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" data-k="to" aria-label="Xóa điểm đến">✕</button></div><button id="rp-swap" aria-label="Đổi chiều đi và đến">⇅</button></div>
+  <input type="hidden" id="rp-prof" value="driving-car">
+  <div class="rp-act"><button id="rp-near">★ Tìm đơn vị gần nhất</button><button id="rp-go">Chỉ đường</button><button id="rp-close" aria-label="Đóng">Đóng</button></div>
+  <div id="rp-sug"></div>
+</div>
+<button id="lyr-btn" aria-label="Menu: lớp bản đồ và chức năng" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg></button>
+<div id="keybox" hidden><div class="kb"><b>Chế độ trực tuyến (Goong)</b><p>Dán khóa REST API của Goong để gợi ý địa chỉ, số nhà và tìm đường bằng Goong. Khóa chỉ lưu trên điện thoại này.</p><input id="kb-in" placeholder="Khóa REST API Goong" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="kb-row"><button id="kb-no">Hủy</button><button id="kb-ok" class="pri">Lưu và bật</button></div></div></div>
+<div id="lyr" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<div id="busy" role="status" aria-live="polite" hidden><div class="bz"><div class="spin"></div><span id="busy-t"></span></div></div>
+<div id="toast" role="status"></div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="offline/style.js"></script>
+<script src="config.js"></script>
+<script src="tru-so.js"></script>
+<script>
+const CONFIG = Object.assign({
+  GOONG_API_KEY: '',                           // khóa REST API của Goong (dán trong config.js)
+  GOONG_BASE: 'https://rsapi.goong.io',
+  GOONG_MOTO_VEHICLE: 'bike',                  // loại xe gửi cho Goong khi chọn "Xe máy" (car | bike | taxi | truck | hd): nên đối chiếu với Google Maps
+  AUTOCOMPLETE_ON_TYPE: true,                  // true: vừa gõ vừa gợi ý bằng Goong (tốn lượt gọi); false: chỉ tìm khi bấm Enter
+  STYLE_URL: 'https://tiles.openfreemap.org/styles/liberty',   // nền OpenStreetMap (miễn phí, không cần khóa)
+  GOONG_STYLE_URL: 'https://tiles.goong.io/assets/goong_map_web.json',   // nền Goong: ĐỐI CHIẾU với địa chỉ style trong trang hướng dẫn của Goong
+  GOONG_MAPTILES_KEY: '',                      // khóa "Maptiles" của Goong (khác khóa REST API); dán trong config.js
+  OFFLINE_PMTILES: 'data/bando-3tinh.pmtiles',   // nền bản đồ ngoại tuyến (tạo bằng Planetiler)
+  BASE_DEFAULT: 'auto',           // nền mặc định: 'auto' (ngoại tuyến nếu OFFLINE_MODE là 'only' hoặc đang mất mạng) | 'off' | 'osm' | 'goong'
+  CENTER: [108.4, 12.2], ZOOM: 7, MIN_ZOOM: 6,
+  BOUNDS: [[105.5, 9.5], [110.5, 15.0]],
+  SEARCH_BBOX: [106.3, 10.3, 109.7, 14.0],   // khung tìm địa điểm: tây, nam, đông, bắc
+  LOGO: 'logo.png',
+  // TÌM ĐƯỜNG: chỉ dùng Goong (Directions). Goong tự trả tuyến thay thế khi có; nút "Tìm thêm tuyến khác" ép thêm tuyến đi qua điểm lệch hai bên đường chính.
+  MAX_ROUTES: 5,                  // số tuyến tối đa hiển thị
+  ROUTE_TIMEOUT_MS: 12000,
+  EXTRA_AUTO: false,              // true: tự tìm thêm tuyến ngay khi Goong trả ít hơn 3 tuyến (tốn thêm lượt gọi Goong); false: chỉ khi bấm nút
+  EXTRA_FRACS: [0.5],             // vị trí điểm "ép đi qua" dọc tuyến chính (0.5 = giữa đường); mỗi vị trí cho 2 tuyến thử (trái/phải) = 4 lượt gọi Goong
+  EXTRA_OFFSET_RATIO: 0.2, EXTRA_MIN_OFFSET_M: 1500, EXTRA_MAX_OFFSET_M: 20000,   // điểm ép lệch = 20% khoảng cách chim bay, trong khoảng 1,5–20 km
+  EXTRA_MAX_DETOUR: 1.35,         // bỏ tuyến thêm nếu chậm hơn tuyến nhanh nhất quá 35%
+  // TÌM ĐƯỜNG NGOẠI TUYẾN: tính ngay trên máy từ dữ liệu đường OpenStreetMap của 3 tỉnh (tạo data/roads.bin theo HUONG-DAN-DO-THI.md)
+  OFFLINE_ENABLED: true,
+  OFFLINE_MODE: 'fallback',       // 'fallback': dùng Goong khi có mạng và có key, mất mạng hoặc Goong lỗi thì dùng ngoại tuyến | 'both': hiện cả hai | 'only': chỉ ngoại tuyến
+  OFFLINE_GRAPH_URLS: ['data/roads.bin.gz?v=1', 'data/roads.bin?v=1'],   // dựng lại dữ liệu thì đổi số v để máy người dùng tải bản mới
+  OFFLINE_ALT: 2,                 // số tuyến thay thế tìm thêm khi dùng ngoại tuyến
+  OFFLINE_LEARN: true,            // khi có mạng: so thời gian ngoại tuyến với Goong rồi tự chỉnh hệ số thời gian cho khớp (lưu trên máy)
+  NEAREST_UNITS: ['D1', 'D2', 'D3'],           // các đơn vị được so sánh khi bấm "Đơn vị gần nhất" (khớp với name trong tru-so.js)
+  // DANH SÁCH LỚP trong nút "Lớp". Muốn thêm lớp mới: thêm 1 dòng, rồi đặt kieu tương ứng cho các điểm trong tru-so.js
+  // (ví dụ lớp khu công nghiệp: { id: 'kcn', name: 'Khu công nghiệp', kieu: 'kcn', color: '#2e7d32' }). Bỏ "tinh" nếu muốn gộp mọi tỉnh vào một lớp.
+  LAYERS: [
+    { id: 'ub-dl', name: 'Ủy ban Đắk Lắk',   kieu: 'rieng', tinh: 'Đắk Lắk',   color: '#dc2626' },
+    { id: 'ub-kh', name: 'Ủy ban Khánh Hòa', kieu: 'rieng', tinh: 'Khánh Hòa', color: '#dc2626' },
+    { id: 'ub-ld', name: 'Ủy ban Lâm Đồng',  kieu: 'rieng', tinh: 'Lâm Đồng',  color: '#dc2626' },
+    // Chấm xanh khu công nghiệp: thêm điểm vào tru-so.js với kieu: 'kcn' là tự hiện (xem mẫu cuối tệp tru-so.js)
+    { id: 'kcn', name: 'Khu công nghiệp', kieu: 'kcn', color: '#16a34a', dark: '#14532d' },
+    { id: 'ptsong', name: 'Trạm Phát Thanh, Phát Sóng', kieu: 'ptsong', color: '#7c3aed', dark: '#4c1d95' }
+  ],
+}, window.USER_CONFIG || {});
+const QUIET = CONFIG.QUIET !== undefined ? !!CONFIG.QUIET : CONFIG.OFFLINE_MODE === 'only';   // true: ẩn các chú thích kỹ thuật (ngoại tuyến, OpenStreetMap...)
+try { if (!CONFIG.GOONG_API_KEY) CONFIG.GOONG_API_KEY = localStorage.getItem('goong-key') || ''; } catch (e) { /* bỏ qua */ }   // khóa Goong người dùng nhập trên máy (không nằm trong APK)
+const HQS = window.HQS || [];
+const EDIT = new URLSearchParams(location.search).has('edit');
+const T0 = performance.now(), perf = m => console.log('[perf] ' + m + ' — ' + Math.round(performance.now() - T0) + ' ms');
+const loadMsg = t => { const el = document.getElementById('load-sub'); if (el) el.textContent = t; };
+let dataCount = 0;
+const DATA = ['lam-dong', 'khanh-hoa', 'dak-lak', 'tinh'].map(n => (async () => {   // tải đồng thời cả 4 tệp, bắt đầu ngay từ đầu
+  for (const ext of ['.geojson', '.json']) {
+    try { const r = await fetch('data/' + n + ext); if (r.ok) { const j = await r.json(); loadMsg('Đã tải ' + (++dataCount) + '/4 tệp dữ liệu…'); return j; } } catch (e) { /* thử đuôi khác */ }
+  }
+  throw new Error('không tải được data/' + n);
+})());
+DATA.forEach(p => p.catch(() => {}));
+
+const $ = id => document.getElementById(id);
+let toastT;
+function say(t, ms = 4500) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); }
+const EMPTY = { type: 'FeatureCollection', features: [] };
+let busyN = 0, busyT;   // lớp phủ "đang tải": hiện biểu tượng xoay + chữ, chặn chạm để người dùng không thao tác thêm
+function busyOn(t) { busyN++; $('busy-t').textContent = t; $('busy').hidden = false; clearTimeout(busyT); busyT = setTimeout(() => { busyN = 0; $('busy').hidden = true; }, 30000); }
+function busyOff() { busyN = Math.max(0, busyN - 1); if (!busyN) { $('busy').hidden = true; clearTimeout(busyT); } }
+
+/*PURE-START*/
+function inRing(p, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function inGeom(p, g) {
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  return polys.some(poly => inRing(p, poly[0]) && !poly.slice(1).some(h => inRing(p, h)));
+}
+function ringInfo(r) {
+  let a = 0, x = 0, y = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const f = r[j][0] * r[i][1] - r[i][0] * r[j][1];
+    a += f; x += (r[j][0] + r[i][0]) * f; y += (r[j][1] + r[i][1]) * f;
+  }
+  return { area: Math.abs(a) / 2, c: a ? [x / (3 * a), y / (3 * a)] : r[0] };
+}
+function labelPoint(polys) {
+  let best = polys[0], ba = -1;
+  polys.forEach(p => { const i = ringInfo(p[0]); if (i.area > ba) { ba = i.area; best = p; } });
+  const ring = best[0], c = ringInfo(ring).c;
+  if (inRing(c, ring)) return c;
+  const xs = ring.map(q => q[0]), ys = ring.map(q => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let bp = null, bd = Infinity;
+  for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) {
+    const q = [x0 + (x1 - x0) * i / 24, y0 + (y1 - y0) * j / 24];
+    if (!inRing(q, ring)) continue;
+    const d = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2;
+    if (d < bd) { bd = d; bp = q; }
+  }
+  return bp || ring[0];
+}
+function coordsOf(features) {
+  const out = [];
+  const walk = c => { if (typeof c[0] === 'number') out.push(c); else c.forEach(walk); };
+  features.forEach(f => walk(f.geometry.coordinates));
+  return out;
+}
+function bboxOf(pts) {
+  let w = 180, s = 90, e = -180, n = -90;
+  pts.forEach(p => { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; });
+  return [[w, s], [e, n]];
+}
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const fmtD = m => m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(m < 100000 ? 1 : 0) + ' km';
+const fmtT = s => { const m = Math.max(1, Math.round(s / 60)); return m >= 60 ? Math.floor(m / 60) + ' giờ ' + (m % 60) + ' phút' : m + ' phút'; };
+function viGoong(s) {   // bước chỉ đường của Goong (định dạng giống Google: html_instructions + maneuver)
+  const txt = String(s.html_instructions || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  if (txt) return txt;   // Goong thường đã trả sẵn câu hướng dẫn
+  const M = { 'turn-left': 'Rẽ trái', 'turn-right': 'Rẽ phải', 'turn-slight-left': 'Chếch sang trái', 'turn-slight-right': 'Chếch sang phải',
+    'turn-sharp-left': 'Rẽ trái gắt', 'turn-sharp-right': 'Rẽ phải gắt', 'uturn-left': 'Quay đầu xe', 'uturn-right': 'Quay đầu xe', 'straight': 'Đi thẳng',
+    'roundabout-left': 'Vào vòng xuyến', 'roundabout-right': 'Vào vòng xuyến', 'merge': 'Nhập làn', 'ramp-left': 'Vào đường dẫn', 'ramp-right': 'Vào đường dẫn',
+    'fork-left': 'Ở ngã ba, đi trái', 'fork-right': 'Ở ngã ba, đi phải' };
+  return M[s.maneuver] || 'Tiếp tục';
+}
+const DIR_WORDS = ['trai', 'phai', 'bac', 'nam', 'dong', 'tay', 'dong bac', 'dong nam', 'tay bac', 'tay nam', 'left', 'right', 'north', 'south', 'east', 'west', 'thang'];
+function nameFromHtml(h) {   // Goong ghi tên đường trong thẻ <b>: "Rẽ phải vào <b>Đường Lê Duẩn</b>". Bỏ các thẻ <b> chỉ hướng ("phải", "Bắc"...), lấy thẻ cuối còn lại
+  const bs = []; String(h || '').replace(/<b>(.*?)<\/b>/gi, (m, x) => { bs.push(x.replace(/<[^>]*>/g, '').trim()); return m; });
+  const names = bs.filter(x => x.length > 1 && !DIR_WORDS.includes(norm(x)));
+  if (names.length) return names[names.length - 1];
+  const t = String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/(?:\bvào\b|\bonto\b|\btrên\b)\s+(.+)$/i);   // không có thẻ <b>: lấy phần sau chữ "vào"
+  return m ? m[1].trim() : '';
+}
+function viaOf(steps) {   // "Qua ..." = tên đường chiếm quãng dài nhất
+  let best = null;
+  steps.forEach(s => { if (s.n && s.n !== '-' && (!best || s.d > best.d)) best = s; });
+  return best ? 'Qua ' + best.n : '';
+}
+function trimIslands(f, maxLng = 110.0, minLat = 10.2) {   // bỏ các đảo/đá xa bờ (kinh độ >= 110 hoặc vĩ độ < 10,2: Trường Sa...) để khung bản đồ nằm đúng 3 tỉnh
+  const g = f.geometry; if (!g) return false;
+  const keep = p => p[0][0][0] < maxLng && p[0][0][1] >= minLat;
+  if (g.type === 'MultiPolygon') { g.coordinates = g.coordinates.filter(keep); return g.coordinates.length > 0; }
+  if (g.type === 'Polygon') return keep(g.coordinates);
+  return false;
+}
+function decodePoly(str, prec = 5) {   // giải mã polyline của Goong (kiểu Google: 5 chữ số thập phân)
+  let i = 0, lat = 0, lng = 0; const out = [], f = Math.pow(10, prec);
+  while (i < str.length) {
+    let b, shift = 0, res = 0;
+    do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32);
+    lat += (res & 1) ? ~(res >> 1) : res >> 1;
+    shift = 0; res = 0;
+    do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32);
+    lng += (res & 1) ? ~(res >> 1) : res >> 1;
+    out.push([lng / f, lat / f]);
+  }
+  return out;
+}
+/*PURE-END*/
+
+/* ===== Nền bản đồ: chuyển OpenStreetMap <-> Goong (lựa chọn được nhớ trên máy) ===== */
+const goongStyleUrl = () => CONFIG.GOONG_STYLE_URL + (CONFIG.GOONG_STYLE_URL.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(CONFIG.GOONG_MAPTILES_KEY);
+/* --- Nền ngoại tuyến: đọc thẳng từ một tệp .pmtiles nằm trong ứng dụng (không cần máy chủ) --- */
+// Nguồn đọc tệp cho thư viện PMTiles. Thử đọc từng đoạn (Range); nếu nơi chứa tệp không hỗ trợ thì đọc nguyên tệp một lần rồi cắt trong bộ nhớ.
+class PmSource {
+  // Nạp NGUYÊN tệp .pmtiles một lần duy nhất (khoảng 35 MB, chỉ chiếm ít RAM) rồi cắt trong bộ nhớ.
+  // Dùng chung một Promise: trước đây nhiều ô bản đồ cùng yêu cầu một lúc thì mỗi yêu cầu tự tải lại cả tệp.
+  constructor(url) { this.url = url; this.fullP = null; }
+  getKey() { return this.url; }
+  load() {
+    if (!this.fullP) this.fullP = fetch(this.url).then(r => {
+      if (!r.ok) throw new Error('Không đọc được ' + this.url + ' (mã ' + r.status + ')');
+      return r.arrayBuffer();
+    }).then(b => { perf('đã nạp xong tệp bản đồ ' + Math.round(b.byteLength / 1048576) + ' MB'); return b; })
+      .catch(e => { this.fullP = null; throw e; });   // lỗi thì cho phép thử lại lần sau
+    return this.fullP;
+  }
+  async getBytes(offset, length) { const full = await this.load(); return { data: full.slice(offset, offset + length) }; }
+}
+const absUrl = p => new URL(p, location.href).href;
+const OFFLINE_BASE_OK = typeof pmtiles !== 'undefined' && !!window.OFFLINE_STYLE;   // cần lib/pmtiles.js và offline/style.js (tạo bằng tools/fetch-assets.mjs)
+if (OFFLINE_BASE_OK) {
+  const proto = new pmtiles.Protocol();
+  proto.add(new pmtiles.PMTiles(new PmSource(absUrl(CONFIG.OFFLINE_PMTILES))));
+  maplibregl.addProtocol('pmtiles', proto.tile);
+}
+function offlineStyle() {   // style OpenMapTiles đã tải sẵn, trỏ nguồn dữ liệu, phông chữ và biểu tượng về các tệp trong ứng dụng
+  const st = JSON.parse(JSON.stringify(window.OFFLINE_STYLE));
+  Object.keys(st.sources).forEach(id => { st.sources[id] = { type: 'vector', url: 'pmtiles://' + absUrl(CONFIG.OFFLINE_PMTILES), attribution: '© OpenMapTiles © OpenStreetMap contributors' }; });
+  st.glyphs = absUrl('offline/glyphs/') + '{fontstack}/{range}.pbf';
+  st.sprite = absUrl('offline/sprite/sprite');
+  return st;
+}
+const baseUrl = n => n === 'off' ? offlineStyle() : n === 'goong' ? goongStyleUrl() : CONFIG.STYLE_URL;
+// Chọn nền khi mở: lấy mặc định trước, rồi ưu tiên lựa chọn đã lưu trên máy (nếu dùng được)
+let curBase = 'osm';
+if (CONFIG.BASE_DEFAULT === 'goong' && CONFIG.GOONG_MAPTILES_KEY) curBase = 'goong';
+else if (OFFLINE_BASE_OK && (CONFIG.BASE_DEFAULT === 'off' || (CONFIG.BASE_DEFAULT === 'auto' && (CONFIG.OFFLINE_MODE === 'only' || !navigator.onLine)))) curBase = 'off';
+try {
+  const saved = localStorage.getItem('ban-do-nen');
+  if (saved === 'goong' && CONFIG.GOONG_MAPTILES_KEY) curBase = 'goong';
+  else if (saved === 'off' && OFFLINE_BASE_OK) curBase = 'off';
+  else if (saved === 'osm') curBase = 'osm';
+} catch (e) { /* trình duyệt chặn lưu trữ: dùng nền mặc định */ }
+if (CONFIG.OFFLINE_MODE === 'only' && OFFLINE_BASE_OK) curBase = 'off';   // bản APK chỉ ngoại tuyến: không bao giờ gọi nền trực tuyến
+
+const map = new maplibregl.Map({ container: 'map', attributionControl: false, style: baseUrl(curBase), center: CONFIG.CENTER, zoom: CONFIG.ZOOM, minZoom: 3, maxBounds: CONFIG.BOUNDS, pitchWithRotate: false, touchPitch: false, fadeDuration: 100, crossSourceCollisions: false });
+map.addControl(new maplibregl.NavigationControl({ showZoom: false, showCompass: true, visualizePitch: false }), 'top-right');   // la bàn: chạm để quay về hướng Bắc ở trên
+const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true, timeout: 20000 }, trackUserLocation: true, showUserHeading: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 16 } });
+map.addControl(geo, 'bottom-right');                                                                                              // nút định vị nhỏ như Google Maps
+map.on('error', e => { if (e && e.error && /offline\/glyphs/.test(String(e.error.url || ''))) { console.warn('Thiếu tệp phông:', e.error.url); return; }   // dải ký tự hiếm không có sẵn: bỏ qua, không báo lỗi
+  const msg = (e && e.error && (e.error.message || e.error.status)) || 'không rõ'; console.error('Lỗi bản đồ:', msg, e && e.sourceId, e && e.error && e.error.url, e);
+  if (e && (e.tile || e.sourceId)) return;   // lỗi tải ô/nguồn dữ liệu: chỉ ghi log (xem bằng chrome://inspect), không báo lên màn hình
+  say('Lỗi bản đồ: ' + msg); });
+
+let locBusy = false;
+const locOff = () => { if (locBusy) { locBusy = false; busyOff(); } };
+geo.on('trackuserlocationstart', () => { if (!locBusy) { locBusy = true; busyOn('Đang lấy vị trí…'); } });
+['geolocate', 'error', 'trackuserlocationend', 'outofmaxbounds'].forEach(ev => geo.on(ev, locOff));
+let wardPop = null;
+let mode = 'idle', myPos = null, lastWard = '', HOME = null;
+geo.on('geolocate', e => {
+  myPos = [e.coords.longitude, e.coords.latitude];
+  const w = findWard(myPos), n = w ? w._ten + ', ' + w._tinh : '';
+  if (n !== lastWard) { lastWard = n; say(n ? 'Bạn đang ở: ' + n : 'Vị trí của bạn chưa thuộc xã/phường nào trong dữ liệu'); }
+});
+geo.on('error', e => say(e.code === 1 ? 'Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trình duyệt.' : 'Không lấy được vị trí. Thử lại ngoài trời hoặc bật GPS.'));
+
+/* ===== Ranh giới xã/phường 3 tỉnh (file tạo bằng merge.html, đặt trong data/) ===== */
+const PROV = [
+  { id: 'lamdong', name: 'Lâm Đồng', color: '#8e24aa', dark: '#6a1b9a' },
+  { id: 'khanhhoa', name: 'Khánh Hòa', color: '#ef6c00', dark: '#bf360c' },
+  { id: 'daklak', name: 'Đắk Lắk', color: '#2e7d32', dark: '#1b5e20' }
+];
+const wardData = {}, PBOX = [];
+const NAME_KEYS = ['name_with_type', 'full_name', 'name', 'Name', 'NAME', 'ten', 'ten_xa', 'ward_name', 'WARD_NAME'];
+function wardName(p) {
+  for (const k of NAME_KEYS) if (typeof p[k] === 'string' && p[k]) return p[k];
+  for (const k in p) if (typeof p[k] === 'string' && p[k] && k[0] !== '_') return p[k];
+  return p._file || '(không rõ tên)';
+}
+function wardFeat(p) {
+  for (const id in wardData) for (const f of wardData[id]) if (inGeom(p, f.geometry)) return f;
+  return null;
+}
+function findWard(p) { const f = wardFeat(p); return f ? f.properties : null; }
+function buildProvinces(results) {
+  const failed = [];
+  PROV.forEach((pv, i) => {
+    const r = results[i];
+    if (!r || r.status !== 'fulfilled') { failed.push(pv.name); return; }
+    const g = r.value;
+    g.features = g.features.filter(f => trimIslands(f));
+    g.features.forEach(f => { f.properties = f.properties || {}; f.properties._ten = wardName(f.properties); f.properties._tinh = pv.name; });
+    wardData[pv.id] = g.features;
+    const bb = bboxOf(coordsOf(g.features)); PBOX.push([bb[0][0], bb[0][1], bb[1][0], bb[1][1]]);
+    map.addSource(pv.id, { type: 'geojson', data: g, maxzoom: 15, tolerance: 0.5 });
+    // Tô màu xã/phường nhạt khi nhìn xa, mờ dần khi phóng to để không che tên đường
+    map.addLayer({ id: pv.id + '-fill', type: 'fill', source: pv.id, paint: { 'fill-color': pv.color, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.14, 11, 0.10, 14, 0.05, 16, 0.02] } }, 'routes-casing');
+    // Viền xã/phường: mảnh khi nhìn xa (đỡ rối), dày dần khi phóng to
+    map.addLayer({ id: pv.id + '-line', type: 'line', source: pv.id, layout: { 'line-join': 'round' }, paint: { 'line-color': pv.dark, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.2, 10, 0.5, 13, 0.9, 16, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.3, 11, 0.5, 14, 0.7] } }, 'routes-casing');
+    // Tên xã/phường: chữ lớn dần theo mức phóng, viền trắng dày, xuống dòng khi tên dài
+    map.addLayer({ id: pv.id + '-label', type: 'symbol', source: pv.id, minzoom: 9, maxzoom: 16.5,
+      layout: { 'text-field': ['get', '_ten'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10, 12, 12, 14, 15, 16, 17], 'text-max-width': 6, 'text-padding': 1 },
+      paint: { 'text-color': pv.dark, 'text-halo-color': '#ffffff', 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
+  });
+  if (failed.length) say('Chưa tải được: ' + failed.join(', ') + '. Kiểm tra thư mục data/.', 20000);
+}
+
+/* ===== Chỉ hiện 3 tỉnh: che vùng ngoài, viền tỉnh đậm, tên tỉnh khi thu nhỏ (cần data/tinh.json) ===== */
+function buildTinh(res) {
+  if (!res || res.status !== 'fulfilled') { say('Chưa có data/tinh.json nên chưa ẩn được vùng ngoài 3 tỉnh.', 12000); return; }
+  const g = res.value;
+  g.features = g.features.filter(f => trimIslands(f));
+  const holes = [], pts = [];
+  g.features.forEach(f => {
+    const gm = f.geometry, polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.coordinates;
+    polys.forEach(p => holes.push(p[0]));
+    pts.push({ type: 'Feature', properties: { name: f.properties._tinh }, geometry: { type: 'Point', coordinates: labelPoint(polys) } });
+  });
+  const first = PROV.map(p => p.id + '-fill').find(id => map.getLayer(id)) || 'routes-casing';
+  map.addSource('mask', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], ...holes] } }, maxzoom: 10 });
+  map.addSource('tinh', { type: 'geojson', data: g, maxzoom: 12, tolerance: 0.5 });
+  map.addSource('tinh-pts', { type: 'geojson', data: { type: 'FeatureCollection', features: pts } });
+  const byProv = (a, b, c, d) => ['match', ['get', '_tinh'], 'Lâm Đồng', a, 'Khánh Hòa', b, 'Đắk Lắk', c, d];
+  map.addLayer({ id: 'mask-fill', type: 'fill', source: 'mask', paint: { 'fill-color': '#e4eaec', 'fill-opacity': 1 } }, first);
+  map.addLayer({ id: 'tinh-casing', type: 'line', source: 'tinh', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.95, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 9, 3, 13, 4] } }, 'routes-casing');
+  map.addLayer({ id: 'tinh-line', type: 'line', source: 'tinh', layout: { 'line-join': 'round' }, paint: { 'line-color': byProv('#6a1b9a', '#bf360c', '#1b5e20', '#111111'), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.1, 9, 1.7, 13, 2.4] } }, 'routes-casing');
+  map.addLayer({ id: 'tinh-label', type: 'symbol', source: 'tinh-pts', maxzoom: 10.5,
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-transform': 'uppercase', 'text-letter-spacing': 0.06,
+      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 12, 7, 16, 10, 20], 'text-allow-overlap': true, 'text-ignore-placement': true },
+    paint: { 'text-color': byProv('#4a148c', '#8c2a00', '#0d3b12', '#111111'), 'text-halo-color': '#ffffff', 'text-halo-width': 3 } });
+}
+
+/* ===== Khung nhìn: phóng ra hết cỡ thì phần đất liền 3 tỉnh nằm chính giữa màn hình ===== */
+const HOME_PAD = () => ({ top: 84, bottom: 24, left: 14, right: 14 });   // chừa chỗ cho thanh tìm kiếm phía trên
+function fitHome(keepCam) {
+  if (!HOME) return;
+  const saved = keepCam ? { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing() } : null;
+  map.setMaxBounds(null);   // gỡ khóa cũ để tính lại từ đầu
+  const cam = map.cameraForBounds(HOME, { padding: HOME_PAD() });
+  if (!cam) return;
+  map.setMinZoom(cam.zoom);
+  map.jumpTo({ center: cam.center, zoom: cam.zoom, bearing: 0 });
+  // Khung giới hạn = đúng vùng đang thấy khi thu nhỏ hết cỡ (ảnh cuối): thu nhỏ không quá, kéo không ra ngoài vùng này
+  const b = map.getBounds(), dx = (b.getEast() - b.getWest()) * 0.015, dy = (b.getNorth() - b.getSouth()) * 0.015;
+  map.setMaxBounds([[Math.min(b.getWest(), HOME[0][0]) - dx, Math.min(b.getSouth(), HOME[0][1]) - dy], [Math.max(b.getEast(), HOME[1][0]) + dx, Math.max(b.getNorth(), HOME[1][1]) + dy]]);
+  map.setMinZoom(cam.zoom - 0.03);
+  if (saved) map.jumpTo(saved);
+}
+map.on('resize', () => { if (HOME) fitHome(true); });
+
+/* ===== Màn hình chờ: chỉ gỡ khi bản đồ 3 tỉnh đã dựng xong ===== */
+let loadDone = false;
+function hideLoading() {
+  if (loadDone) return; loadDone = true; perf('gỡ màn hình chờ');
+  const el = document.getElementById('loading'); if (el) { el.classList.add('off'); setTimeout(() => el.remove(), 450); }
+}
+setTimeout(hideLoading, 40000);   // phòng khi mạng quá chậm
+
+map.on('load', async () => {
+  map.addSource('routes', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'routes-casing', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'sel'] }, paint: { 'line-color': '#ffffff', 'line-width': 9 } });
+  map.addLayer({ id: 'routes-line', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'sel'] }, paint: { 'line-color': ['case', ['==', ['get', 'sel'], 1], '#1a73e8', '#8d99a0'], 'line-width': 5.5 } });
+  map.addSource('route-names', { type: 'geojson', data: EMPTY });   // tên đường dọc theo tuyến đang chọn, vẽ ngay trên nét xanh
+  map.addLayer({ id: 'route-names', type: 'symbol', source: 'route-names', minzoom: 7,
+    layout: { 'symbol-placement': 'line', 'symbol-spacing': 200, 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 12, 13, 16, 16],
+      'text-max-angle': 50, 'text-keep-upright': true, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-padding': 0 },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#1a73e8', 'text-halo-width': 3, 'text-halo-blur': 0.3 } });
+  perf('nền bản đồ đã nạp (map load)');
+  const res = await Promise.allSettled(DATA);
+  perf('đã đọc xong 4 tệp ranh giới');
+  loadMsg('Đang dựng bản đồ 3 tỉnh…');
+  await new Promise(r => setTimeout(r, 40));   // cho trình duyệt kịp vẽ dòng chữ
+  buildProvinces(res.slice(0, 3));
+  buildTinh(res[3]);
+  perf('đã dựng xong ranh giới xã/phường');
+  if (PBOX.length) { const b = allBox(); HOME = [[b[0], b[1]], [b[2], b[3]]]; fitHome(); }
+  map.addSource('hl', { type: 'geojson', data: EMPTY });   // xã/phường đang được chạm chọn
+  map.addLayer({ id: 'hl-fill', type: 'fill', source: 'hl', paint: { 'fill-color': '#fdd835', 'fill-opacity': 0.28 } }, 'routes-casing');
+  map.addLayer({ id: 'hl-line', type: 'line', source: 'hl', layout: { 'line-join': 'round' }, paint: { 'line-color': '#111111', 'line-width': 3 } }, 'routes-casing');
+  addLayers();   // các lớp ẩn/hiện (UBND...) vẽ bằng lớp của bản đồ, nằm dưới logo trụ sở
+  fixFonts();    // nếu mở bằng nền Goong, đổi phông chữ cho khớp nền
+  tuneLabels();
+  addHQ();       // logo D1, D2, D3, E07 là phần tử HTML nên luôn nằm trên các lớp
+  map.once('idle', hideLoading);
+});
+
+/* ===== Ghim trụ sở K1, K2, K3 có logo viền tròn (sửa vị trí trong tru-so.js) ===== */
+const HQ_COLOR = { 'Lâm Đồng': '#6a1b9a', 'Khánh Hòa': '#bf360c', 'Đắk Lắk': '#1b5e20' };
+function hqElement(h) {
+
+
+  const color = h.color || HQ_COLOR[h.tinh] || '#333';
+  const el = document.createElement('div'); el.className = 'hqm';
+  const ring = document.createElement('div'); ring.className = 'ring'; ring.style.borderColor = color;
+  const img = document.createElement('img'); img.src = CONFIG.LOGO; img.alt = ''; ring.appendChild(img);
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.style.background = color; lb.textContent = h.name;
+  el.appendChild(ring); el.appendChild(lb);
+  return el;
+}
+function mkCard({ color, kicker, title, sub, chip, logo, line }) {   // thẻ thông tin dùng chung cho trụ sở và UBND/KCN
+  const box = document.createElement('div');
+  const hd = document.createElement('div'); hd.className = 'pc-h'; hd.style.background = color; box.appendChild(hd);
+  if (logo) { const lg = document.createElement('div'); lg.className = 'pc-logo'; const im = document.createElement('img'); im.src = CONFIG.LOGO; im.alt = ''; lg.appendChild(im); hd.appendChild(lg); }
+  const tx = document.createElement('div'); tx.className = 'pc-t'; hd.appendChild(tx);
+  if (kicker) { const k = document.createElement('small'); k.textContent = kicker; tx.appendChild(k); }
+  const t = document.createElement('b'); t.textContent = title; tx.appendChild(t);
+  if (sub) { const u = document.createElement('i'); u.textContent = sub; tx.appendChild(u); }
+  const body = document.createElement('div'); body.className = 'pc-b'; box.appendChild(body);
+  if (chip) { const c = document.createElement('span'); c.className = 'pc-chip'; c.style.background = color; c.textContent = chip; body.appendChild(c); }
+  if (line) { const l = document.createElement('div'); l.className = 'pc-line'; l.textContent = line; body.appendChild(l); }
+  return { box, body };
+}
+function openHQ(h) {
+  const w = findWard([h.lng, h.lat]);
+  const card = mkCard({ color: h.color || HQ_COLOR[h.tinh] || '#333', logo: true, title: h.name, sub: h.ten || h.tinh, chip: h.tinh,
+    line: w ? 'Thuộc: ' + w._ten + ', ' + w._tinh : 'Vị trí chưa nằm trong xã/phường nào của dữ liệu' });
+  const pop = new maplibregl.Popup({ offset: 30, maxWidth: '300px', className: 'pcard' }).setLngLat([h.lng, h.lat]).setDOMContent(card.box).addTo(map);
+  popButtons(card.body, pop, [h.lng, h.lat], h.name + ' – ' + (h.ten || h.tinh), false);
+}
+function popButtons(box, pop, c, label, withNear) {   // 2 nút dùng chung cho popup trụ sở / UBND
+  const b = document.createElement('button'); b.className = 'pri'; b.textContent = 'Chỉ đường đến đây';
+  b.onclick = () => { pop.remove(); toRoute(c, label); };
+  box.appendChild(b);
+  if (withNear) {
+    const n = document.createElement('button'); n.textContent = '★ Tìm đơn vị gần nhất đến đây';
+    n.onclick = () => { pop.remove(); toRoute(c, label); if (!RP.nearMode) setNearMode(true); };
+    box.appendChild(n);
+  }
+}
+let edTA = null;
+const edText = () => '// DANH SÁCH TRỤ SỞ (chép toàn bộ nội dung này vào tệp tru-so.js)\nwindow.HQS = [\n' +
+  HQS.map(h => '  { name: ' + JSON.stringify(h.name) + ', tinh: ' + JSON.stringify(h.tinh) + ', ten: ' + JSON.stringify(h.ten || '') + ', lat: ' + (+h.lat).toFixed(6) + ', lng: ' + (+h.lng).toFixed(6) + (h.kieu ? ', kieu: ' + JSON.stringify(h.kieu) : '') + ' }').join(',\n') + '\n];\n';
+function focusHQ(h) {   // chạm logo: phóng to tới trụ sở (hiện tên đường xung quanh) rồi mở thông tin
+  const p = map.project([h.lng, h.lat]), c = map.getContainer();
+  if (Math.hypot(p.x - c.clientWidth / 2, p.y - c.clientHeight / 2) < 6 && map.getZoom() >= 16.3) { openHQ(h); return; }
+  map.flyTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 900, essential: true });
+  map.once('moveend', () => openHQ(h));
+}
+function addHQ() {
+  HQS.filter(h => !h.kieu).forEach(h => {   // chỉ các điểm không có "kieu" (D1, D2, D3, E07) mới là logo; còn lại thuộc các lớp
+    const el = hqElement(h);
+    const mk = new maplibregl.Marker({ element: el, draggable: EDIT }).setLngLat([h.lng, h.lat]).addTo(map);
+    el.addEventListener('click', ev => { ev.stopPropagation(); focusHQ(h); });
+    if (EDIT) mk.on('dragend', () => { const q = mk.getLngLat(); h.lng = q.lng; h.lat = q.lat; if (edTA) edTA.value = edText(); say(h.name + ' đã dời. Bấm “Chép nội dung” khi xong.', 3000); });
+  });
+  if (EDIT) {
+    const box = document.createElement('div'); box.id = 'ed';
+    edTA = document.createElement('textarea'); edTA.readOnly = true; edTA.value = edText();
+    const btn = document.createElement('button'); btn.textContent = 'Chép nội dung';
+    btn.onclick = () => {
+      edTA.select();
+      const ok = () => say('Đã chép. Dán vào tệp tru-so.js trên GitHub.'), no = () => { try { document.execCommand('copy'); ok(); } catch (e) { say('Hãy giữ và chọn Sao chép trong khung chữ.'); } };
+      navigator.clipboard ? navigator.clipboard.writeText(edTA.value).then(ok, no) : no();
+    };
+    box.appendChild(edTA); box.appendChild(btn); document.body.appendChild(box);
+    say('Chế độ chỉnh ghim: kéo K1, K2, K3 đến đúng chỗ.', 8000);
+  }
+}
+
+/* --- Đổi nền: setStyle xóa mọi nguồn/lớp tự thêm, nên chụp lại trước rồi dựng lại sau khi nền mới nạp xong --- */
+const isCustomSrc = id => !!id && (PROV.some(p => p.id === id) || ['mask', 'tinh', 'tinh-pts', 'routes', 'route-names', 'hl'].includes(id) || id.indexOf('lyr-') === 0);
+let snap = null;
+function snapshotCustom() {
+  const st = map.getStyle(); snap = { sources: {}, layers: st.layers.filter(l => isCustomSrc(l.source)) };
+  Object.keys(st.sources).forEach(id => { if (isCustomSrc(id)) snap.sources[id] = st.sources[id]; });
+}
+function setRouteNames(r) {   // r = tuyến đang chọn (hoặc null): chia đường thành từng đoạn theo bước chỉ dẫn, mỗi đoạn mang tên đường và được viết ngay trên nét xanh
+  const src = map.getSource('route-names'); if (!src) return;
+  if (!r || !r.coords || r.coords.length < 2) { src.setData(EMPTY); return; }
+  const co = r.coords, st = r.steps || []; const segs = [];
+  if (st.length && st.every(x => x.pl && x.pl.length > 1)) {
+    st.forEach(x => segs.push({ n: x.n || '', co: x.pl }));   // cách chính xác: mỗi bước đã có sẵn đoạn đường riêng do Goong trả về
+  } else {   // cách dự phòng (đường ngoại tuyến): cắt đường tổng theo vị trí bắt đầu của từng bước
+    const starts = []; let from = 0;
+    st.forEach(x => {
+      let bi = from, bd = Infinity;
+      for (let i = from; i < co.length; i++) { const d = (co[i][0] - x.c[0]) ** 2 + (co[i][1] - x.c[1]) ** 2; if (d < bd) { bd = d; bi = i; if (d === 0) break; } }
+      starts.push(bi); from = bi;
+    });
+    st.forEach((x, i) => { const a = starts[i], b = i + 1 < st.length ? starts[i + 1] : co.length - 1; if (b > a) segs.push({ n: x.n || '', co: co.slice(a, b + 1) }); });
+  }
+  const feats = []; let cur = null;
+  segs.forEach(sg => {   // gộp các đoạn liền nhau cùng tên đường để chữ không bị lặp và cắt vụn
+    if (!sg.n) { cur = null; return; }
+    if (cur && sg.n === cur.n) cur.co = cur.co.concat(sg.co); else { cur = { n: sg.n, co: sg.co.slice() }; feats.push(cur); }
+  });
+  const out = feats.filter(f => f.co.length > 1);
+  console.log('[tên đường] ' + out.length + ' đoạn có tên trên ' + st.length + ' bước chỉ dẫn');   // nếu luôn là 0: xem lại cách Goong trả tên đường
+  src.setData({ type: 'FeatureCollection', features: out.map(f => ({ type: 'Feature', properties: { n: f.n }, geometry: { type: 'LineString', coordinates: f.co } })) });
+}
+function tuneLabels() {   // làm tên đường, tên xã/huyện của nền hiện sớm hơn và dày hơn để khỏi phải phóng to/thu nhỏ mới thấy
+  const st = map.getStyle(); if (!st) return;
+  st.layers.forEach(l => {
+    if (l.type !== 'symbol' || isCustomSrc(l.source) || !(l.layout && l.layout['text-field'])) return;
+    const sl = l['source-layer'] || '', mz = l.minzoom || 0, xz = l.maxzoom || 24;
+    try {
+      if (sl === 'transportation_name') {
+        map.setLayerZoomRange(l.id, Math.max(8, mz - 2), xz);
+        map.setLayoutProperty(l.id, 'symbol-spacing', 180);   // lặp lại tên dọc đường dày hơn
+        map.setLayoutProperty(l.id, 'text-padding', 1);
+      } else if (sl === 'place' && !/country|state|continent|city|capital/i.test(l.id)) {
+        map.setLayerZoomRange(l.id, Math.max(7, mz - 1.5), xz);   // thị trấn, làng, khu phố hiện sớm hơn
+        map.setLayoutProperty(l.id, 'text-padding', 1);
+      }
+    } catch (e) { /* lớp không đổi được: bỏ qua */ }
+  });
+}
+function fixFonts() {   // chữ của các lớp mình thêm phải dùng phông mà nền hiện tại có; lấy phông đậm đầu tiên trong chính style của nền
+  const st = map.getStyle(); let f = null;
+  st.layers.forEach(l => { const tf = l.layout && l.layout['text-font']; if (!f && !isCustomSrc(l.source) && Array.isArray(tf) && tf.every(x => typeof x === 'string') && tf.some(x => /bold/i.test(x))) f = tf; });
+  if (f) st.layers.forEach(l => { if (isCustomSrc(l.source) && l.type === 'symbol') map.setLayoutProperty(l.id, 'text-font', f); });
+}
+async function setBase(n) {   // trả về false nếu không đổi được (khi đó bảng chọn quay về nền cũ)
+  if (n === curBase) return true;
+  if (n === 'goong') {   // thử tải style trước để báo lỗi rõ ràng, tránh để bản đồ trắng
+    if (!CONFIG.GOONG_MAPTILES_KEY) { say('Chưa có khóa bản đồ Goong. Thêm GOONG_MAPTILES_KEY vào config.js.', 7000); return false; }
+    try { const r = await fetch(goongStyleUrl()); if (!r.ok) throw new Error('mã lỗi ' + r.status); await r.json(); }
+    catch (e) { say('Không tải được nền Goong (' + e.message + '). Kiểm tra khóa và địa chỉ style.', 8000); return false; }
+  }
+  snapshotCustom();
+  map.once('style.load', () => {
+    Object.keys(snap.sources).forEach(id => { if (!map.getSource(id)) map.addSource(id, snap.sources[id]); });
+    snap.layers.forEach(l => { if (!map.getLayer(l.id)) map.addLayer(l); });
+    fixFonts(); tuneLabels();
+    say('Đã đổi nền: ' + ({ goong: 'Goong', off: 'Ngoại tuyến' }[n] || 'OpenStreetMap'), 2500);
+  });
+  map.setStyle(baseUrl(n), { diff: false });
+  curBase = n;
+  try { localStorage.setItem('ban-do-nen', n); } catch (e) { /* bỏ qua */ }
+  return true;
+}
+
+/* ===== Lớp ẩn/hiện (UBND...): vẽ bằng lớp bản đồ nên nhẹ, mặc định TẮT; bật trong nút "Lớp" ===== */
+const lyrOn = {};
+const lyrItems = L => HQS.filter(h => h.kieu === L.kieu && (!L.tinh || h.tinh === L.tinh));
+const lyrIds = L => ['lyr-' + L.id + '-dot', 'lyr-' + L.id + '-lb'];
+function addLayers() {
+  CONFIG.LAYERS.forEach(L => {
+    const sid = 'lyr-' + L.id, col = L.color || '#dc2626';
+    map.addSource(sid, { type: 'geojson', data: { type: 'FeatureCollection', features: lyrItems(L).map(h => ({ type: 'Feature',
+      properties: { ten: h.ten || h.name, tinh: h.tinh, col: col, loai: L.name, short: String(h.ten || h.name).replace(/^Ủy Ban Nhân Dân\s*/i, '') },
+      geometry: { type: 'Point', coordinates: [h.lng, h.lat] } })) } });
+    // chấm tròn viền trắng, to dần khi phóng to (dễ chạm bằng ngón tay)
+    map.addLayer({ id: sid + '-dot', type: 'circle', source: sid, layout: { visibility: 'none' },
+      paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3.5, 11, 5.5, 14, 8, 17, 11], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } }, 'routes-casing');
+    // tên ngắn gọn (bỏ chữ "Ủy Ban Nhân Dân") chỉ hiện khi phóng đủ gần
+    map.addLayer({ id: sid + '-lb', type: 'symbol', source: sid, minzoom: 12.5, layout: { visibility: 'none', 'text-field': ['get', 'short'], 'text-font': ['Noto Sans Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11, 16, 14], 'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-max-width': 8 },
+      paint: { 'text-color': L.dark || '#7f1d1d', 'text-halo-color': '#ffffff', 'text-halo-width': 2 } }, 'routes-casing');
+  });
+  buildLayerPanel();
+}
+function setLayer(L, on) { lyrOn[L.id] = on; lyrIds(L).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); $('lyr-btn').classList.toggle('on', Object.values(lyrOn).some(Boolean)); }
+function buildLayerPanel() {
+  const p = $('lyr'); p.textContent = '';
+  const h = document.createElement('div'); h.className = 'lyr-h'; h.textContent = 'Hiển thị trên bản đồ'; p.appendChild(h);
+  CONFIG.LAYERS.forEach(L => {
+    const lb = document.createElement('label'); lb.className = 'lyr-it';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!lyrOn[L.id];
+    cb.onchange = () => { setLayer(L, cb.checked); if (cb.checked) say(L.name + ': ' + lyrItems(L).length + ' điểm', 2500); };
+    const dt = document.createElement('span'); dt.className = 'dt'; dt.style.background = L.color || '#dc2626';
+    const t = document.createElement('span'); t.textContent = L.name;
+    const n = document.createElement('small'); n.textContent = lyrItems(L).length;
+    [cb, dt, t, n].forEach(x => lb.appendChild(x)); p.appendChild(lb);
+  });
+  const net = document.createElement('label'); net.className = 'lyr-it net';
+  const nt = document.createElement('span'); nt.className = 'nt'; nt.appendChild(document.createTextNode('Internet'));
+  const ns = document.createElement('small'); ns.id = 'net-st'; nt.appendChild(ns);
+  const sw = document.createElement('span'); sw.className = 'sw';
+  const ni = document.createElement('input'); ni.type = 'checkbox'; ni.id = 'net-sw'; ni.setAttribute('role', 'switch'); ni.setAttribute('aria-label', 'Bật tắt Internet (trực tuyến / ngoại tuyến)');
+  ni.onchange = () => { toggleNet(); syncNet(); };
+  sw.appendChild(ni); sw.appendChild(document.createElement('i'));
+  net.appendChild(nt); net.appendChild(sw); net.oncontextmenu = ev => { ev.preventDefault(); askKey(); };   // nhấn giữ = đổi khóa Goong
+  p.appendChild(net); syncNet();
+  if (!QUIET) {
+  const hn = document.createElement('div'); hn.className = 'lyr-h'; hn.textContent = 'Nền bản đồ'; hn.style.marginTop = '8px'; p.appendChild(hn);
+  const radios = [];
+  [['off', 'Ngoại tuyến (không cần mạng)'], ['osm', 'OpenStreetMap'], ['goong', 'Goong']].filter(([k]) => k !== 'off' || OFFLINE_BASE_OK).forEach(([k, t]) => {
+    const lb = document.createElement('label'); lb.className = 'lyr-it';
+    const rd = document.createElement('input'); rd.type = 'radio'; rd.name = 'nen'; rd.dataset.k = k; rd.checked = curBase === k; radios.push(rd);
+    rd.onchange = async () => { const ok = await setBase(k); if (!ok) radios.forEach(r => { r.checked = r.dataset.k === curBase; }); };
+    const sp = document.createElement('span'); sp.textContent = t; sp.style.flex = '1';
+    lb.appendChild(rd); lb.appendChild(sp); p.appendChild(lb);
+  });
+  }
+}
+function startRoute() {   // bấm thanh "Nhập điểm đến": chỉ hiện ô điểm đến
+  $('lyr').hidden = true; $('lyr-btn').setAttribute('aria-expanded', 'false');
+  if (RP.hidden) setHidden(false);
+  if (mode !== 'route') { openRoute(); RP.from = null; place('from'); }
+  RP.active = 'to'; sugClear();
+  setTimeout(() => $('rp-to').focus(), 60);
+}
+$('sb').onclick = () => startRoute();   // bấm thanh tìm kiếm phía trên = mở chỉ đường
+$('lyr-btn').onclick = () => { const h = !$('lyr').hidden; $('lyr').hidden = h; $('lyr-btn').setAttribute('aria-expanded', String(!h)); };
+function ubHit(e, r = 12) {   // chạm trúng chấm của lớp đang bật (vùng chạm rộng r px mỗi phía, mặc định 12 cho ngón tay)
+  const layers = []; CONFIG.LAYERS.forEach(L => { if (lyrOn[L.id] && map.getLayer(lyrIds(L)[0])) layers.push(lyrIds(L)[0]); });
+  if (!layers.length) return null;
+  return map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers })[0] || null;
+}
+const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14, className: 'tip' });
+let tipKey = '';
+if (window.matchMedia && matchMedia('(hover: hover)').matches) {   // chỉ máy có chuột; điện thoại vẫn chạm để xem
+  map.on('mousemove', e => {
+    if (EDIT) return;
+    const f = ubHit(e, 8);
+    map.getCanvas().style.cursor = f ? 'pointer' : '';
+    if (!f) { tip.remove(); tipKey = ''; return; }
+    const c = f.geometry.coordinates.slice(), key = c.join(',');
+    if (key === tipKey) return;   // vẫn đang ở chấm cũ, khỏi dựng lại
+    tipKey = key;
+    const box = document.createElement('div'); box.className = 'tipc'; box.style.borderLeftColor = f.properties.col || '#dc2626';
+    const t = document.createElement('b'); t.textContent = f.properties.ten; box.appendChild(t);
+    box.appendChild(document.createTextNode(f.properties.tinh));
+    tip.setLngLat(c).setDOMContent(box).addTo(map);
+  });
+}
+function openUB(f) {
+  const c = f.geometry.coordinates.slice(), p = f.properties;
+  const card = mkCard({ color: p.col || '#dc2626', kicker: /^Ủy Ban Nhân Dân/i.test(p.ten) ? 'Ủy ban nhân dân' : p.loai, title: p.short, chip: p.tinh });
+  const pop = new maplibregl.Popup({ offset: 14, maxWidth: '300px', className: 'pcard' }).setLngLat(c).setDOMContent(card.box).addTo(map);
+  popButtons(card.body, pop, c, p.ten, true);
+}
+
+/* ===== Mở bảng chỉ đường (từ menu hoặc từ popup) ===== */
+const pointLabel = (p, w) => 'Điểm chọn' + (w ? ' · ' + w._ten + ', ' + w._tinh : ' trên bản đồ');
+function toRoute(c, label) {   // mở bảng chỉ đường với điểm đến = c
+  if (RP.hidden) setHidden(false);
+  if (mode !== 'route') { openRoute(); RP.from = null; place('from'); }
+  setNearMode(false, true); setRouteMode(true);
+  setPoint('to', c, label);
+  if (!RP.from) RP.active = 'from';
+}
+map.on('click', e => {
+  tip.remove(); tipKey = '';   // chạm/click thì tắt tooltip hover
+  const p = [e.lngLat.lng, e.lngLat.lat];
+  if (!$('lyr').hidden) { $('lyr').hidden = true; $('lyr-btn').setAttribute('aria-expanded', 'false'); }   // chạm bản đồ = đóng bảng lớp
+  if (mode === 'route') {
+    const hits = map.queryRenderedFeatures([[e.point.x - 12, e.point.y - 12], [e.point.x + 12, e.point.y + 12]], { layers: ['routes-line'] });
+    const gray = hits.find(h => h.properties.sel !== 1), blue = hits.find(h => h.properties.sel === 1);
+    if (RP.routes.length) {   // đã có đường
+      if (gray) { RP.sel = gray.properties.i; showRoutes(false); return; }   // chạm tuyến xám (dù menu đang hiện hay ẩn) = chọn tuyến đó, các tuyến kia thành xám
+      if (RP.hidden) { if (blue) setHidden(false); return; }                  // menu đang ẩn: chạm tuyến xanh để mở lại
+      setHidden(true); return;                                                // menu đang hiện: chạm chỗ khác để ẩn cho rộng
+    }
+    const ub = ubHit(e);   // chạm đúng chấm UBND = chọn luôn điểm đó
+    if (ub) { setPoint(RP.active, ub.geometry.coordinates.slice(), ub.properties.ten); return; }
+    const w = findWard(p);
+    if (!w && Object.keys(wardData).length) { sugText('Chỉ chọn được điểm trong 3 tỉnh Lâm Đồng, Khánh Hòa, Đắk Lắk.'); return; }
+    setPoint(RP.active, p, pointLabel(p, w));
+  } else {
+    const ub = ubHit(e);
+    if (ub) { openUB(ub); return; }
+    const wf = wardFeat(p);
+    if (wf) {   // tô sáng xã/phường vừa chạm cho dễ thấy trên điện thoại; tắt khi đóng popup
+      const pop = new maplibregl.Popup().setLngLat(e.lngLat).setText(wf.properties._ten + ' – ' + wf.properties._tinh).addTo(map);
+      wardPop = pop;
+      map.getSource('hl').setData({ type: 'FeatureCollection', features: [wf] });
+      pop.on('close', () => { if (wardPop === pop) map.getSource('hl').setData(EMPTY); });
+    }
+  }
+});
+
+/* ===== Chỉ đường kiểu Google Maps: bấm OK mới tìm, nhiều lựa chọn, km và thời gian, hướng dẫn từng bước ===== */
+const RP = { from: null, to: null, active: 'from', mk: {}, timer: null, routes: [], sel: 0, steps: false, hidden: false, seq: 0, rseq: 0, sess: null, near: null };
+const sugClear = () => { $('rp-sug').textContent = ''; };
+function sugLoading(t) { sugClear(); const d = document.createElement('div'); d.className = 'msg ld'; const sp = document.createElement('span'); sp.className = 'mini-spin'; d.appendChild(sp); d.appendChild(document.createTextNode(t)); $('rp-sug').appendChild(d); }
+function sugText(t) { sugClear(); const d = document.createElement('div'); d.className = 'msg'; d.textContent = t; $('rp-sug').appendChild(d); }
+function sheetShow(on) { $('sheet').hidden = !on; document.documentElement.style.setProperty('--sh', on ? $('sheet').offsetHeight + 'px' : '0px'); }
+let hideHintN = 0;
+function setHidden(h) {
+  if (h) clearStepMk();   // ẩn/hiện menu chỉ đường; khi ẩn VẪN hiện đủ các tuyến (xanh = đang chọn, xám = tuyến khác)
+  RP.hidden = h;
+  $('rp').hidden = h;
+  sheetShow(!h && RP.routes.length > 0);
+  $('sb').classList.toggle('compact', h && RP.routes.length > 0);   // thanh tìm kiếm thu thành nút nhỏ để bản đồ rộng nhất
+  if (h && hideHintN++ < 2) say('Chạm tuyến xám để đổi tuyến. Chạm tuyến xanh hoặc nút ◇ để mở lại menu.', 4000);
+}
+const updClr = k => { const el = $('rp-' + k); el.parentNode.classList.toggle('has', !!el.value); };
+function place(k) {
+  const v = RP[k];
+  $('rp-' + k).value = v ? v.label : ''; updClr(k);
+  if (!v) { if (RP.mk[k]) { RP.mk[k].remove(); delete RP.mk[k]; } return; }
+  if (!RP.mk[k]) RP.mk[k] = new maplibregl.Marker({ color: k === 'from' ? '#188038' : '#d93025' });
+  RP.mk[k].setLngLat(v.c).addTo(map);
+}
+function clearStepMk() { if (RP.stepMk) { RP.stepMk.remove(); RP.stepMk = null; } }   // xóa chấm vàng đánh dấu bước đang xem
+function clearResults() { RP.steps = false; clearStepMk(); RP.routes = []; RP.near = null; map.getSource('routes') && map.getSource('routes').setData(EMPTY); setRouteNames(null); sheetShow(false); }
+function hint() { sugClear(); }
+function setNearMode(on, silent) {   // chế độ "Tìm đơn vị gần nhất": ẩn ô điểm xuất phát, chọn xong điểm đến là tự so sánh
+  RP.nearMode = on; $('rp').classList.toggle('nearmode', on);
+  if (on) {
+    setRouteMode(false);
+    RP.from = null; place('from'); RP.near = null; RP.active = 'to';
+    if (!silent) { if (RP.to) nearest(); else { clearResults(); sugClear(); $('rp-to').focus(); } }
+  } else if (!silent) clearResults();
+}
+function setRouteMode(on) {   // chế độ "Chỉ đường": hiện thêm ô điểm xuất phát
+  RP.routeMode = on; $('rp').classList.toggle('routemode', on);
+  if (on) RP.active = RP.from ? 'to' : 'from';
+}
+function setPoint(k, c, label) {
+  RP[k] = { c, label }; place(k); clearResults();
+  if (RP.nearMode) { RP.active = 'to'; if (k === 'to') nearest(); return; }
+  if (k === 'from' && !RP.to) RP.active = 'to'; else if (k === 'to' && !RP.from) RP.active = 'from';
+  hint();
+}
+function openRoute() { mode = 'route'; setNearMode(false, true); setRouteMode(false); if (RP.hidden) setHidden(false); $('rp').hidden = false; }
+function closeRoute() {
+  setNearMode(false, true); setRouteMode(false);
+  RP.hidden = false; $('sb').classList.remove('compact');
+  $('rp').hidden = true; mode = 'idle'; RP.from = RP.to = null; RP.active = 'from'; place('from'); place('to'); clearResults(); sugClear();
+}
+$('rp-close').onclick = closeRoute;
+$('rp-go').onclick = () => {   // "Chỉ đường": lần đầu hiện ô điểm xuất phát, sau đó chạy tìm đường
+  if (!RP.routeMode) { setNearMode(false, true); clearResults(); sugClear(); setRouteMode(true); if (!RP.from) $('rp-from').focus(); return; }
+  if (!RP.from || !RP.to) { sugText(RP.from ? 'Chưa chọn điểm đến.' : 'Chưa chọn điểm xuất phát.'); return; }
+  getRoute();
+};
+$('rp-swap').onclick = () => { const a = RP.from; RP.from = RP.to; RP.to = a; place('from'); place('to'); clearResults(); hint(); };
+$('rp-prof').onchange = () => { if (RP.routes.length) { if (RP.near) nearest(); else getRoute(); } };
+$('rp-near').onclick = () => {   // lần đầu vào chế độ đơn vị gần nhất; khi đã vào thì nút này thay cho nút OK
+  if (!RP.nearMode) { setNearMode(true); return; }
+  if (!RP.to) { sugText('Chưa chọn điểm đến.'); return; }
+  nearest();
+};
+$('rp-me').onclick = () => {
+  const use = c => setPoint('from', c, 'Vị trí của tôi');
+  if (myPos) { use(myPos); return; }
+  if (!navigator.geolocation) { sugText('Thiết bị không hỗ trợ định vị.'); return; }
+  busyOn('Đang lấy vị trí…');
+  navigator.geolocation.getCurrentPosition(p => { busyOff(); use([p.coords.longitude, p.coords.latitude]); }, () => { busyOff(); sugText('Không lấy được vị trí. Hãy cho phép quyền vị trí.'); }, { enableHighAccuracy: true, timeout: 15000 });
+};
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/*GEO-START*/
+const allBox = () => PBOX.length ? [Math.min(...PBOX.map(b => b[0])), Math.min(...PBOX.map(b => b[1])), Math.max(...PBOX.map(b => b[2])), Math.max(...PBOX.map(b => b[3]))] : CONFIG.SEARCH_BBOX;
+function localHits(q) {   // trụ sở và xã/phường: tìm ngay trên máy, không cần mạng
+  const nq = norm(q.trim()); if (!nq) return [];
+  const out = HQS.filter(h => norm(h.name + ' ' + (h.ten || '') + ' ' + h.tinh).includes(nq)).map(h => ({ title: h.name + ' – ' + (h.ten || h.tinh), sub: 'Trụ sở', c: [h.lng, h.lat] }));
+  if (nq.length >= 2) {
+    let n = 0;
+    for (const id in wardData) for (const f of wardData[id]) {
+      if (n >= 6 || !norm(f.properties._ten).includes(nq)) continue;
+      const g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      if (polys.length) { n++; out.push({ title: f.properties._ten, sub: 'Xã/phường · ' + f.properties._tinh, c: labelPoint(polys) }); }
+    }
+  }
+  return out;
+}
+// Nominatim (OpenStreetMap): chỉ còn là DỰ PHÒNG khi Goong lỗi hoặc chưa có key
+async function nomi(q, box) {
+  const [w, s, e, n] = box;
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&accept-language=vi&countrycodes=vn&bounded=1&viewbox=' + [w, n, e, s].join(',') + '&q=' + encodeURIComponent(q));
+  if (!r.ok) throw new Error('nominatim ' + r.status);
+  return (await r.json()).map(x => ({ title: String(x.display_name).split(', ')[0], c: [+x.lon, +x.lat] }));
+}
+// ---- Goong ----
+// Ưu tiên GOONG_API_KEY; nếu chưa có thì dùng giá trị ORS_API_KEY cũ trong config.js (phòng khi bạn dán key Goong vào ô cũ)
+function goongKey() { return CONFIG.GOONG_API_KEY || (window.USER_CONFIG || {}).ORS_API_KEY || ''; }
+async function goongGet(path, params) {   // gọi REST API của Goong (GET), trả JSON
+  const key = goongKey();
+  if (!key) throw new Error('Chưa có key Goong. Mở config.js và đặt GOONG_API_KEY.');
+  const u = new URL(CONFIG.GOONG_BASE + path);
+  Object.keys(params || {}).forEach(k => { if (params[k] != null) u.searchParams.set(k, params[k]); });
+  u.searchParams.set('api_key', key);
+  const r = await fetch(u);
+  const d = await r.json().catch(() => null);
+  if (!r.ok) {
+    const m = d && (d.error || d.message || d.error_message);
+    throw new Error((m ? String(m.message || m) : 'Goong mã lỗi ' + r.status) + (r.status === 401 || r.status === 403 ? ' (kiểm tra key)' : ''));
+  }
+  return d || {};
+}
+const newSession = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+async function goongSuggest(q) {   // gợi ý địa điểm; KHÔNG có toạ độ, toạ độ lấy sau bằng placeDetail khi người dùng chọn
+  const b = allBox();
+  if (!RP.sess) RP.sess = newSession();   // cùng một phiên gõ → Goong tính tiền gộp
+  const d = await goongGet('/Place/AutoComplete', { input: q, location: ((b[1] + b[3]) / 2).toFixed(5) + ',' + ((b[0] + b[2]) / 2).toFixed(5), radius: 300, limit: 10, more_compound: 'true', sessiontoken: RP.sess });
+  return (d.predictions || []).map(p => { const sf = p.structured_formatting || {}; return { title: sf.main_text || String(p.description || '').split(',')[0], sub: sf.secondary_text || p.description || '', pid: p.place_id }; });
+}
+async function placeDetail(pid) {   // lấy toạ độ [lng, lat] của một gợi ý
+  const d = await goongGet('/Place/Detail', { place_id: pid, sessiontoken: RP.sess });
+  const l = d.result && d.result.geometry && d.result.geometry.location;
+  if (!l) throw new Error('Goong không trả toạ độ');
+  RP.sess = null;   // chọn xong = kết thúc phiên
+  return [+l.lng, +l.lat];
+}
+async function geocode(q) {
+  if (CONFIG.OFFLINE_MODE === 'only') return { list: [], raw: 0 };   // bản APK ngoại tuyến: chỉ dùng tìm kiếm trụ sở và xã/phường trên máy
+  if (goongKey()) {
+    try { const list = await goongSuggest(q); return { list, raw: list.length }; }
+    catch (e) { console.warn('Goong lỗi:', e); say('Goong lỗi: ' + e.message + ' (dùng Nominatim dự phòng)', 5000); }
+  }
+  const seen = new Set(), out = []; let raw = 0;   // dự phòng: Nominatim, chỉ giữ điểm nằm trong 3 tỉnh
+  try {
+    const list = await nomi(q, allBox()); raw = list.length;
+    list.forEach(x => {
+      const w = findWard(x.c);
+      if (!w && Object.keys(wardData).length) return;
+      const k = x.c[0].toFixed(4) + ',' + x.c[1].toFixed(4);
+      if (seen.has(k)) return; seen.add(k);
+      x.sub = w ? w._ten + ', ' + w._tinh : ''; out.push(x);
+    });
+  } catch (e) { /* không có nguồn nào trả lời */ }
+  const c = map.getCenter(), d2 = x => (x.c[0] - c.lng) ** 2 + (x.c[1] - c.lat) ** 2;
+  out.sort((a, b) => d2(a) - d2(b));   // ưu tiên kết quả gần khu vực đang xem
+  return { list: out.slice(0, 10), raw };
+}
+/*GEO-END*/
+function showList(k, list, withSearch) {
+  sugClear();
+  const q = $('rp-' + k).value.trim();
+  if (withSearch && q.length >= 2) {
+    const d = document.createElement('div'); d.className = 'it srch'; d.textContent = '🔍 Tìm “' + q + '” trên bản đồ'; d.onclick = () => suggest(k, q, true);
+    $('rp-sug').appendChild(d);
+  }
+  list.forEach(x => {
+    const d = document.createElement('div'); d.className = 'it';
+    const t = document.createElement('div'); t.textContent = x.title; d.appendChild(t);
+    if (x.sub) { const m = document.createElement('small'); m.textContent = x.sub; d.appendChild(m); }
+    d.onclick = async () => {
+      RP.seq++; ['from', 'to'].forEach(n => clearTimeout($('rp-' + n)._t));   // bỏ các lần tìm đang chờ
+      let c = x.c;
+      if (!c && x.pid) {   // gợi ý của Goong chưa có toạ độ → hỏi Place Detail
+        busyOn('Đang lấy địa điểm…');
+        try { c = await placeDetail(x.pid); } catch (e) { say('Không lấy được vị trí: ' + e.message); return; } finally { busyOff(); }
+      }
+      if (!findWard(c) && Object.keys(wardData).length) { say('Địa điểm này nằm ngoài 3 tỉnh Lâm Đồng, Khánh Hòa, Đắk Lắk.'); return; }
+      setPoint(k, c, x.title + (x.sub ? ' · ' + x.sub : ''));
+      map.easeTo({ center: c, zoom: Math.max(map.getZoom(), 13) });
+    };
+    $('rp-sug').appendChild(d);
+  });
+}
+async function suggest(k, q, explicit) {
+  if (q.length < 2) return;
+  const my = ++RP.seq;
+  sugLoading('Đang tìm “' + q + '”…');
+  if (explicit) busyOn('Đang tìm địa chỉ…');
+  let loc, list, raw;
+  try { loc = localHits(q); ({ list, raw } = await geocode(q)); } finally { if (explicit) busyOff(); }
+  if (my !== RP.seq) return;   // đã có lần tìm mới hơn
+  const all = loc.concat(list);
+  if (!all.length) { sugText(raw ? 'Kết quả nằm ngoài 3 tỉnh.' : 'Không tìm thấy “' + q + '”.'); return; }
+  showList(k, all, false);
+}
+document.querySelectorAll('.rp .clr').forEach(b => { b.onclick = ev => { ev.preventDefault(); const el = $('rp-' + b.dataset.k); el.value = ''; el.oninput(); el.focus(); }; });
+['from', 'to'].forEach(k => {
+  const el = $('rp-' + k);
+  const toEnd = () => { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* bỏ qua */ } el.scrollLeft = el.scrollWidth; };
+  el.onfocus = () => { RP.active = k; el._fresh = true; setTimeout(toEnd, 0); };   // chạm vào ô: con trỏ nhảy xuống cuối dòng
+  el.addEventListener('pointerup', () => { if (el._fresh) { el._fresh = false; setTimeout(toEnd, 0); } });
+  el.oninput = () => {
+    updClr(k);
+    const q = el.value.trim();
+    if (!q) { RP[k] = null; if (RP.mk[k]) { RP.mk[k].remove(); delete RP.mk[k]; } clearResults(); hint(); return; }
+    showList(k, localHits(q), true);   // gợi ý ngay trụ sở và xã/phường (không tốn lượt gọi)
+    clearTimeout(el._t);               // debounce: chờ người dùng ngừng gõ 0,7 giây mới gọi Goong
+    if (CONFIG.AUTOCOMPLETE_ON_TYPE && goongKey() && q.length >= 3) el._t = setTimeout(() => suggest(k, el.value.trim()), 700);
+  };
+  el.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); suggest(k, el.value.trim(), true); } };
+});
+
+/* --- Tìm đường: TOÀN BỘ do Goong tính (thời gian, quãng đường, hình dạng, hướng dẫn). Không còn thuật toán tự viết --- */
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('quá thời gian chờ')), ms))]);
+const hasKey = () => !!goongKey() && !goongKey().startsWith('DÁN');   // đã có key Goong thật chưa
+const goongVeh = () => $('rp-prof').value === 'moto' ? (CONFIG.GOONG_MOTO_VEHICLE || 'bike') : 'car';   // loại xe gửi cho Goong
+// Chuẩn hoá một tuyến: dist = mét, dur = giây (đúng số Goong trả về, không nhân hệ số nào)
+const mkRoute = (coords, dist, dur, steps) => ({ coords, dist, dur, steps, via: viaOf(steps) });
+async function goongRoutes(veh, o, d) {   // Goong Directions: routes[].legs[].steps, overview_polyline mã hoá 5 chữ số; alternatives=true → nhiều tuyến
+  // o, d là [lng, lat]; Goong cần "lat,lng"
+  const j = await goongGet('/Direction', { origin: o[1] + ',' + o[0], destination: d[1] + ',' + d[0], vehicle: veh, alternatives: 'true' });
+  if (!j.routes || !j.routes.length) throw new Error('không có tuyến' + (j.status ? ' (' + j.status + ')' : ''));
+  return j.routes.map(rt => {
+    if (!rt.overview_polyline || !rt.overview_polyline.points) throw new Error('Goong không trả hình dạng tuyến');
+    const legs = rt.legs || [];
+    const dist = legs.reduce((sum, l) => sum + ((l.distance && l.distance.value) || 0), 0);
+    const dur = legs.reduce((sum, l) => sum + ((l.duration && l.duration.value) || 0), 0);
+    const coords = decodePoly(rt.overview_polyline.points, 5);
+    const all = legs.flatMap(l => l.steps || []);
+    const steps = all.map((st, i) => ({ t: viGoong(st), d: (st.distance && st.distance.value) || 0, n: st.name || nameFromHtml(st.html_instructions), m: st.maneuver || '', pl: st.polyline && st.polyline.points ? decodePoly(st.polyline.points, 5) : null, c: st.start_location ? [st.start_location.lng, st.start_location.lat] : coords[0], end: i === all.length - 1 }));
+    const r = mkRoute(coords, dist, dur, steps); r.src = 'Goong';
+    if (!r.via && rt.summary) r.via = 'Qua ' + rt.summary;
+    return r;
+  });
+}
+// Bấm OK: một lần gọi Goong lấy tất cả tuyến, xếp theo thời gian Goong trả về (tuyến đầu = nhanh nhất)
+/*MERGE-START*/
+// ---- Gộp tuyến từ nhiều nguồn ----
+function mDist(p, a, b) {   // khoảng cách (mét) từ điểm p đến đoạn a-b; tọa độ [lng, lat], xấp xỉ phẳng (đủ chính xác trong vài km)
+  const kx = 111320 * Math.cos(p[1] * Math.PI / 180), ky = 110540;
+  const px = (p[0] - a[0]) * kx, py = (p[1] - a[1]) * ky, dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * ky, l2 = dx * dx + dy * dy;
+  const u = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0;
+  return Math.hypot(px - u * dx, py - u * dy);
+}
+function nearFrac(A, B, tol) {   // tỉ lệ điểm lấy mẫu của A nằm cách đường B không quá tol mét
+  const n = Math.min(40, A.length), step = (A.length - 1) / Math.max(1, n - 1); let ok = 0;
+  for (let k = 0; k < n; k++) {
+    const p = A[Math.round(k * step)]; let best = Infinity;
+    for (let i = 1; i < B.length && best > tol; i++) best = Math.min(best, mDist(p, B[i - 1], B[i]));
+    if (best <= tol) ok++;
+  }
+  return ok / n;
+}
+function sameRoute(a, b, tol = 80, frac = 0.85) {   // trùng nhau nếu phần lớn đường này nằm sát đường kia, và ngược lại
+  return a.length > 1 && b.length > 1 && nearFrac(a, b, tol) >= frac && nearFrac(b, a, tol) >= frac;
+}
+function mergeRoutes(lists, max = 5) {   // lists: mảng các mảng tuyến, nguồn ưu tiên đứng trước; trả về danh sách đã bỏ trùng, xếp theo thời gian
+  const out = [];
+  lists.forEach(l => l.forEach(r => { if (!out.some(o => sameRoute(o.coords, r.coords))) out.push(r); }));
+  return out.sort((a, b) => a.dur - b.dur).slice(0, max);
+}
+/*MERGE-END*/
+// ---- Tuyến bổ sung kiểu Google Maps: ép đi qua một điểm lệch hai bên tuyến chính, mỗi nửa do Goong tính ----
+function viaCandidates(coords, o, d) {
+  const kx = 111320 * Math.cos(((o[1] + d[1]) / 2) * Math.PI / 180), ky = 110540;
+  const straight = Math.hypot((d[0] - o[0]) * kx, (d[1] - o[1]) * ky);
+  const off = Math.max(CONFIG.EXTRA_MIN_OFFSET_M, Math.min(CONFIG.EXTRA_MAX_OFFSET_M, straight * CONFIG.EXTRA_OFFSET_RATIO));
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + Math.hypot((coords[i][0] - coords[i - 1][0]) * kx, (coords[i][1] - coords[i - 1][1]) * ky));
+  const total = cum[cum.length - 1], out = [];
+  CONFIG.EXTRA_FRACS.forEach(f => {
+    const t = total * f; let i = 1;
+    while (i < cum.length - 1 && cum[i] < t) i++;
+    const a = coords[i - 1], b = coords[i], p = coords[i];
+    const dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * ky, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    [1, -1].forEach(sg => out.push([p[0] + sg * nx * off / kx, p[1] + sg * ny * off / ky]));
+  });
+  return out;
+}
+const fastest = l => l.slice().sort((x, y) => x.dur - y.dur)[0];
+function joinRoutes(a, b) {
+  const steps = a.steps.map(s => Object.assign({}, s, { end: false })).concat(b.steps);
+  const x = mkRoute(a.coords.concat(b.coords), a.dist + b.dist, a.dur + b.dur, steps); x.src = 'Goong';
+  x.backtrack = nearFrac(a.coords, b.coords, 40) > 0.3 || nearFrac(b.coords, a.coords, 40) > 0.3;   // điểm ép nằm trên đường cụt → đi ra rồi quay lại
+  return x;
+}
+async function moreRoutes() {
+  if (RP.near || !RP.routes.length || RP.moreDone || !RP.from || !RP.to) return;
+  RP.moreDone = true;
+  const my = RP.rseq, base = RP.routes.slice(), cur = base[RP.sel], r0 = base[0], o = RP.from.c, d = RP.to.c, veh = goongVeh();
+  say('Đang tìm thêm tuyến khác…', 4000);
+  const cands = viaCandidates(r0.coords, o, d);
+  const res = await Promise.allSettled(cands.map(async v => {
+    const [a, b] = await withTimeout(Promise.all([goongRoutes(veh, o, v), goongRoutes(veh, v, d)]), CONFIG.ROUTE_TIMEOUT_MS);
+    return joinRoutes(fastest(a), fastest(b));
+  }));
+  if (my !== RP.rseq) return;
+  const extra = res.filter(r => r.status === 'fulfilled').map(r => r.value)
+    .filter(x => !x.backtrack && x.dur <= r0.dur * CONFIG.EXTRA_MAX_DETOUR && x.dist <= r0.dist * (CONFIG.EXTRA_MAX_DETOUR + 0.1));
+  const merged = mergeRoutes([base, extra], CONFIG.MAX_ROUTES);
+  const added = merged.length - base.length;
+  RP.routes = merged; RP.sel = Math.max(0, merged.indexOf(cur)); RP.steps = false;
+  showRoutes(added > 0);
+  say(added > 0 ? 'Đã thêm ' + added + ' tuyến khác' : 'Không có tuyến khác đáng kể cho hành trình này', 4000);
+}
+// Bấm OK: gọi Goong lấy các tuyến, xếp theo thời gian Goong trả về (tuyến đầu = nhanh nhất)
+/* ===== Tìm đường ngoại tuyến: Web Worker nạp data/roads.bin, tính tuyến trên máy ===== */
+const OFF = { w: null, ready: false, seq: 0, wait: {}, learn: { car: [], moto: [] } };
+try { const L = JSON.parse(localStorage.getItem('off-learn') || '{}'); ['car', 'moto'].forEach(k => { if (Array.isArray(L[k])) OFF.learn[k] = L[k].filter(x => x > 0.3 && x < 3).slice(-30); }); } catch (e) { /* bỏ qua */ }
+const vehKey = () => $('rp-prof').value === 'moto' ? 'moto' : 'car';
+function offScale() {   // trung vị tỉ lệ (giờ Goong / giờ ngoại tuyến) đã học theo từng loại xe, giới hạn 0,7–1,6; chưa đủ 3 mẫu thì giữ nguyên
+  const a = OFF.learn[vehKey()].slice().sort((x, y) => x - y);
+  return a.length < 3 ? 1 : Math.max(0.7, Math.min(1.6, a[a.length >> 1]));
+}
+function offCall(msg) { return new Promise((res, rej) => { const id = ++OFF.seq; OFF.wait[id] = { res, rej }; OFF.w.postMessage(Object.assign({ id }, msg)); }); }
+function offInit() {
+  if (!CONFIG.OFFLINE_ENABLED || OFF.w || typeof Worker === 'undefined') return;
+  try {
+    OFF.w = new Worker('route-worker.js');
+    OFF.w.onmessage = e => { const m = e.data, p = OFF.wait[m.id]; if (!p) return; delete OFF.wait[m.id]; m.ok ? p.res(m) : p.rej(new Error(m.error)); };
+    OFF.w.onerror = () => { OFF.ready = false; };
+    offCall({ cmd: 'load', urls: CONFIG.OFFLINE_GRAPH_URLS }).then(m => { OFF.ready = true; perf('dữ liệu đường sẵn sàng'); console.log('Đường ngoại tuyến sẵn sàng:', m.info.V, 'nút giao,', m.info.S, 'đoạn'); })
+      .catch(err => { OFF.ready = false; console.warn('Chưa có đường ngoại tuyến:', err.message); });
+  } catch (e) { OFF.w = null; }
+}
+async function offRoutes(o, d, alt) {
+  const m = await withTimeout(offCall({ cmd: 'route', from: o, to: d, opt: { veh: vehKey(), alt } }), 40000), k = offScale();
+  if (m.res.error) throw new Error(m.res.error);
+  return m.res.routes.map(r => { const x = mkRoute(r.coords, r.dist, Math.round(r.dur * k), r.steps); x.src = 'Ngoại tuyến'; x.rawDur = r.dur; return x; });
+}
+function offLearn(goong, off) {   // nếu tuyến nhanh nhất của Goong trùng một tuyến ngoại tuyến thì ghi lại tỉ lệ giờ giữa hai bên
+  const g0 = goong[0], o0 = off.find(r => r.rawDur && sameRoute(g0.coords, r.coords)); if (!g0 || !o0) return;
+  const k = g0.dur / o0.rawDur; if (!(k > 0.3 && k < 3)) return;
+  const L = OFF.learn[vehKey()]; L.push(k); if (L.length > 30) L.shift();
+  try { localStorage.setItem('off-learn', JSON.stringify(OFF.learn)); } catch (e) { /* bỏ qua */ }
+}
+// Lấy tuyến theo chế độ cấu hình: Goong khi có mạng và có key; ngoại tuyến khi mất mạng, Goong lỗi, hoặc theo OFFLINE_MODE
+async function routesFor(o, d, wantAlt, learn) {
+  const mode = CONFIG.OFFLINE_MODE, offOk = CONFIG.OFFLINE_ENABLED && OFF.ready;
+  const goongOk = mode !== 'only' && hasKey() && navigator.onLine !== false, altN = wantAlt ? CONFIG.OFFLINE_ALT : 0;
+  let g = null, f = null, ge = null, fe = null; const jobs = [];
+  if (goongOk) jobs.push(withTimeout(goongRoutes(goongVeh(), o, d), CONFIG.ROUTE_TIMEOUT_MS).then(r => { g = r; }, e => { ge = e; }));
+  const learning = goongOk && mode === 'fallback' && learn && CONFIG.OFFLINE_LEARN;
+  if (offOk && (mode !== 'fallback' || !goongOk || learning)) jobs.push(offRoutes(o, d, goongOk && mode === 'fallback' ? 0 : altN).then(r => { f = r; }, e => { fe = e; }));
+  await Promise.all(jobs);
+  if (g && g.length) {
+    if (learning && f && f.length) offLearn(g, f);
+    return { lists: mode === 'both' && f ? [g, f] : [g], offline: false };
+  }
+  if (offOk && altN && goongOk && !fe) { try { f = await offRoutes(o, d, altN); } catch (e) { fe = e; } }   // Goong lỗi: tính lại ngoại tuyến kèm tuyến thay thế
+  if (f && f.length) return { lists: [f], offline: true };
+  if (!hasKey() && !offOk) throw new Error('chưa có key Goong (config.js) và chưa có dữ liệu đường ngoại tuyến (data/roads.bin).');
+  throw new Error((fe && fe.message) || (ge && ge.message) || 'không có tuyến');
+}
+
+async function getRoute() {
+  const o = RP.from.c, d = RP.to.c;
+  sugLoading('Đang tìm đường…'); busyOn('Đang tìm đường…');
+  const my = ++RP.rseq;   // token chống kết quả cũ
+  let rs;
+  try { rs = await routesFor(o, d, true, true); }
+  catch (e) { if (my === RP.rseq) sugText('Không tìm được đường: ' + e.message); return; }
+  finally { busyOff(); }
+  if (my !== RP.rseq) return;   // trong lúc chờ người dùng đã đổi hành trình
+  RP.near = null; RP.routes = mergeRoutes(rs.lists, CONFIG.MAX_ROUTES); RP.sel = 0; RP.steps = false; RP.moreDone = false;
+  sugClear(); showRoutes(true);
+  if (rs.offline && !QUIET) say('Đang dùng đường ngoại tuyến: thời gian là ước tính, chưa tính kẹt xe.', 5000);
+  if (CONFIG.EXTRA_AUTO && !rs.offline && RP.routes.length < 3) moreRoutes();
+}
+
+// Đơn vị gần nhất: tính đường nhanh nhất từ từng đơn vị (D1, D2, D3) đến điểm đến, rồi xếp hạng theo thời gian
+async function nearest() {
+  if (!hasKey() && !OFF.ready) { sugText('Chưa có key Goong (config.js) và chưa có dữ liệu đường ngoại tuyến.'); return; }
+  if (!RP.to) { sugText('Chưa chọn điểm đến.'); return; }
+  const units = HQS.filter(h => CONFIG.NEAREST_UNITS.includes(h.name));
+  if (!units.length) { sugText('Chưa cấu hình đơn vị nào để so sánh (NEAREST_UNITS).'); return; }
+  sugLoading('Đang tìm đơn vị gần nhất…'); busyOn('Đang tìm đơn vị gần nhất…');
+  const my = ++RP.rseq, to = RP.to.c;
+  const res = await Promise.allSettled(units.map(u => routesFor([u.lng, u.lat], to, false, false)));
+  busyOff();
+  if (my !== RP.rseq) return;   // người dùng đã đổi hành trình trong lúc chờ
+  const near = [], bad = []; let off = false;
+  res.forEach((r, i) => {
+    const l = r.status === 'fulfilled' ? r.value.lists.flat() : [];
+    if (l.length) { near.push({ h: units[i], r: l.slice().sort((a, b) => a.dur - b.dur)[0] }); if (r.value.offline) off = true; } else bad.push(units[i].name);
+  });
+  if (!near.length) { sugText('Không tính được đường từ các đơn vị: ' + (res[0].reason ? res[0].reason.message : 'không có tuyến')); return; }
+  near.sort((a, b) => a.r.dur - b.r.dur);   // gần nhất = thời gian di chuyển ngắn nhất
+  RP.near = near; RP.routes = near.map(n => n.r); RP.sel = 0; RP.steps = false;
+  sugClear(); showRoutes(true);
+  if (bad.length) say('Không tính được: ' + bad.join(', '), 6000); else if (off && !QUIET) say('Đang dùng đường ngoại tuyến: thời gian là ước tính.', 5000);
+}
+
+function gmapsUrl() {
+  const m = { 'driving-car': 'driving', 'moto': 'two-wheeler', 'cycling-regular': 'bicycling', 'foot-walking': 'walking' }[$('rp-prof').value] || 'driving';
+  const p = c => c[1].toFixed(6) + ',' + c[0].toFixed(6);
+  return 'https://www.google.com/maps/dir/?api=1&origin=' + p(RP.near ? [RP.near[RP.sel].h.lng, RP.near[RP.sel].h.lat] : RP.from.c) + '&destination=' + p(RP.to.c) + '&travelmode=' + m;
+}
+/*STEPS-START*/
+// ===== Chi tiết đường đi: danh sách từng lần rẽ =====
+const TURN = { 'turn-left': -90, 'turn-right': 90, 'turn-slight-left': -45, 'turn-slight-right': 45, 'turn-sharp-left': -135, 'turn-sharp-right': 135,
+  'uturn-left': 180, 'uturn-right': 180, 'straight': 0, 'merge': 0, 'ramp-left': -45, 'ramp-right': 45, 'fork-left': -45, 'fork-right': 45 };
+function turnOf(s) {   // góc xoay của mũi tên ↑: 0 = thẳng, âm = trái, dương = phải, 180 = quay đầu; 'round' = vòng xuyến
+  if (/roundabout/.test(s.m || '')) return 'round';
+  if (s.m in TURN) return TURN[s.m];   // Goong có trả mã rẽ (maneuver) thì dùng mã đó
+  const t = norm(s.t || '');           // không có: đoán từ câu tiếng Việt (đường ngoại tuyến)
+  if (/vong xuyen/.test(t)) return 'round';
+  if (/quay dau/.test(t)) return 180;
+  if (/^(di thang|tiep tuc|di tiep)/.test(t)) return 0;
+  const li = t.search(/\btrai\b/), ri = t.search(/\bphai\b/);
+  if (li < 0 && ri < 0) return 0;
+  const left = ri < 0 || (li >= 0 && li < ri), k = /\bgat\b/.test(t) ? 135 : /\bchech\b/.test(t) ? 45 : 90;   // "rẽ gắt" 135°, "chếch" 45°, còn lại 90°
+  return left ? -k : k;
+}
+function focusStep(s, row) {   // chạm một bước: tô sáng dòng đó, đặt chấm vàng và đưa bản đồ tới chỗ rẽ (đẩy lên cao để không bị bảng che)
+  document.querySelectorAll('.stp.sel').forEach(x => x.classList.remove('sel')); row.classList.add('sel');
+  clearStepMk();
+  const dot = document.createElement('div'); dot.className = 'stp-dot';
+  RP.stepMk = new maplibregl.Marker({ element: dot }).setLngLat(s.c).addTo(map);
+  map.easeTo({ center: s.c, zoom: Math.max(map.getZoom(), 16), offset: [0, -Math.round($('sheet').offsetHeight / 2)], duration: 600 });
+}
+function renderSteps(sh, r) {   // vẽ danh sách bước vào bảng dưới (thay cho phần xếp hạng tuyến)
+  const hd = document.createElement('div'); hd.className = 'stp-h';
+  const back = document.createElement('button'); back.textContent = '← Các tuyến';
+  back.onclick = () => { RP.steps = false; clearStepMk(); showRoutes(true); };
+  const info = document.createElement('div'), tt = document.createElement('b'), sm = document.createElement('small');
+  tt.textContent = (RP.near ? RP.near[RP.sel].h.name + ' · ' : '') + '~' + fmtT(r.dur) + ' · ' + fmtD(r.dist); sm.textContent = r.via || '';
+  info.appendChild(tt); info.appendChild(sm); hd.appendChild(back); hd.appendChild(info); sh.appendChild(hd);
+  const st = r.steps || [];
+  if (!st.length) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = 'Tuyến này không có chỉ dẫn từng bước.'; sh.appendChild(m); return; }
+  st.forEach(s => {
+    const row = document.createElement('div'); row.className = 'stp';
+    const ic = document.createElement('span'), ar = document.createElement('i'); ic.className = 'stp-ic';
+    if (s.end) ar.textContent = '📍';
+    else { const k = turnOf(s); if (k === 'round') ar.textContent = '↻'; else { ar.textContent = '↑'; ar.style.transform = 'rotate(' + k + 'deg)'; } }   // một mũi tên ↑ xoay theo hướng rẽ
+    ic.appendChild(ar); row.appendChild(ic);
+    const tx = document.createElement('div'); tx.className = 'stp-t';
+    const txt = s.t || (s.n ? 'Đi theo ' + s.n : 'Tiếp tục'), i = s.n ? txt.indexOf(s.n) : -1;
+    if (i >= 0) { const bd = document.createElement('b'); bd.textContent = s.n; tx.appendChild(document.createTextNode(txt.slice(0, i))); tx.appendChild(bd); tx.appendChild(document.createTextNode(txt.slice(i + s.n.length))); }   // in đậm tên đường
+    else tx.textContent = txt;
+    row.appendChild(tx);
+    if (s.d > 0) { const d = document.createElement('div'); d.className = 'stp-d'; d.textContent = fmtD(s.d); row.appendChild(d); }
+    if (s.c) row.onclick = () => focusStep(s, row);
+    sh.appendChild(row);
+  });
+  sh.scrollTop = 0;
+}
+function fitSel() {   // thu phóng bản đồ vừa tuyến đang chọn, chừa chỗ cho bảng phía dưới
+  const r = RP.routes[RP.sel]; if (!r) return;
+  map.fitBounds(bboxOf(r.coords), { padding: { top: 200, bottom: Math.round($('sheet').offsetHeight + 20), left: 40, right: 70 }, maxZoom: 16 });
+}
+/*STEPS-END*/
+function showRoutes(fit) {
+  const R = RP.routes, sh = $('sheet');
+  map.getSource('routes').setData({ type: 'FeatureCollection', features: R.map((r, i) => ({ type: 'Feature', properties: { i, sel: i === RP.sel ? 1 : 0 }, geometry: { type: 'LineString', coordinates: r.coords } })) });
+  setRouteNames(R[RP.sel]);
+  sh.textContent = ''; sh.classList.toggle('big', !!RP.steps);
+  if (RP.steps && R[RP.sel]) { renderSteps(sh, R[RP.sel]); sheetShow(!RP.hidden); return; }   // đang xem chi tiết: ẩn phần xếp hạng, chỉ hiện các bước rẽ
+  if (RP.near) { const hd = document.createElement('div'); hd.className = 'msg'; hd.style.fontWeight = '700'; hd.textContent = 'Xếp hạng theo thời gian di chuyển đến điểm đã chọn'; sh.appendChild(hd); }
+  R.forEach((r, i) => {
+    const c = document.createElement('div'); c.className = 'alt' + (i === RP.sel ? ' sel' : '');
+    const l = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
+    const diff = i > 0 ? Math.round((r.dur - R[0].dur) / 60) : 0;
+    if (RP.near) {   // chế độ xếp hạng đơn vị: #1 là đơn vị đến nhanh nhất
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i + 1; b.appendChild(rk);
+      b.appendChild(document.createTextNode(RP.near[i].h.name + ' · ~' + fmtT(r.dur)));
+      if (i === 0) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Gần nhất'; b.appendChild(t); }
+      sm.textContent = (RP.near[i].h.ten || RP.near[i].h.tinh) + (diff > 0 ? ' · chậm hơn ' + diff + ' phút' : '');
+    } else {
+      b.textContent = '~' + fmtT(r.dur);
+      if (i === 0) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Nhanh nhất'; b.appendChild(t); }
+      sm.textContent = (r.via || 'Tuyến ' + (i + 1)) + (QUIET ? '' : ' · ' + (r.src || '')) + (diff > 0 ? ' · chậm hơn ' + diff + ' phút' : '');
+    }
+    l.appendChild(b); l.appendChild(sm);
+    const d = document.createElement('div'); d.className = 'd'; d.textContent = fmtD(r.dist);
+    c.appendChild(l); c.appendChild(d);
+    c.onclick = () => { RP.sel = i; showRoutes(false); };
+    sh.appendChild(c);
+  });
+  if (R.length === 1 && !RP.near) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = 'Các nguồn chỉ trả về một tuyến cho hành trình này.'; sh.appendChild(m); }
+  if (!RP.near && !RP.moreDone && R.some(r => r.src === 'Goong')) { const mb = document.createElement('button'); mb.textContent = 'Tìm thêm tuyến khác'; mb.onclick = () => moreRoutes(); sh.appendChild(mb); }
+  const row = document.createElement('div'); row.className = 'btn-row';
+  const gb = document.createElement('button'); gb.textContent = 'Mở trong Google Maps';
+  gb.onclick = () => window.open(gmapsUrl(), '_blank', 'noopener'); row.appendChild(gb);
+  const db = document.createElement('button'); db.id = 'btn-det'; db.textContent = 'Chi tiết';   // xem từng lần rẽ trái/phải
+  db.onclick = () => { RP.steps = true; showRoutes(false); fitSel(); }; row.appendChild(db);
+  sh.appendChild(row);
+  const note = document.createElement('div'); note.className = 'msg'; note.style.fontSize = '12px'; note.textContent = R.some(r => r.src === 'Ngoại tuyến') ? 'Tuyến “Ngoại tuyến” do thiết bị tự tính từ dữ liệu OpenStreetMap: thời gian là ước tính theo loại đường, chưa có dữ liệu kẹt xe.' : 'Thời gian và quãng đường do Goong tính. Muốn đối chiếu với giao thông thực tế, bấm “Mở trong Google Maps”.'; if (!QUIET) sh.appendChild(note);
+  sheetShow(!RP.hidden);
+  if (fit) map.fitBounds(bboxOf(R.flatMap(r => r.coords)), { padding: { top: 220, bottom: Math.round(sh.offsetHeight + 30), left: 40, right: 70 }, maxZoom: 16 });
+}
+
+/* ===== Nút chế độ: Ngoại tuyến (dữ liệu trên máy) <-> Trực tuyến (Goong: gợi ý địa chỉ, số nhà, đường đi) ===== */
+let ONLINE = false;
+function syncNet() {   // cập nhật công tắc Internet trong menu lớp theo chế độ hiện tại
+  const sw = $('net-sw'); if (!sw) return;
+  sw.checked = ONLINE; sw.setAttribute('aria-checked', String(ONLINE));
+  $('net-st').textContent = ONLINE ? 'Đang trực tuyến (Goong)' : 'Đang ngoại tuyến';
+}
+function applyMode(on, silent) {
+  ONLINE = on; CONFIG.OFFLINE_MODE = on ? 'fallback' : 'only';   // 'fallback': Goong khi có mạng, mất mạng hoặc Goong lỗi thì tự dùng ngoại tuyến
+  syncNet();
+  try { localStorage.setItem('che-do', on ? 'online' : 'offline'); } catch (e) { /* bỏ qua */ }
+  if (!silent) say(on ? 'Chế độ trực tuyến: gợi ý địa chỉ và tìm đường bằng Goong' : 'Chế độ ngoại tuyến: dùng dữ liệu trên máy', 3500);
+}
+const askKey = () => { $('kb-in').value = ''; $('keybox').hidden = false; setTimeout(() => $('kb-in').focus(), 50); };
+$('kb-no').onclick = () => { $('keybox').hidden = true; };
+$('kb-ok').onclick = () => {
+  const v = $('kb-in').value.trim();
+  if (!v) { say('Chưa nhập khóa.', 2500); return; }
+  CONFIG.GOONG_API_KEY = v; try { localStorage.setItem('goong-key', v); } catch (e) { /* bỏ qua */ }
+  $('keybox').hidden = true; applyMode(true);
+};
+function toggleNet() {
+  if (ONLINE) { applyMode(false); return; }
+  if (!hasKey()) { askKey(); return; }
+  if (navigator.onLine === false) { say('Không có mạng, vẫn dùng chế độ ngoại tuyến.', 3500); return; }
+  applyMode(true);
+}
+try { applyMode(localStorage.getItem('che-do') === 'online' && hasKey() && navigator.onLine !== false ? true : CONFIG.OFFLINE_MODE !== 'only', true); } catch (e) { applyMode(CONFIG.OFFLINE_MODE !== 'only', true); }
+
+setTimeout(offInit, 1500);   // nạp dữ liệu đường ngoại tuyến sau khi bản đồ đã hiện
+</script>
+</body>
+</html>

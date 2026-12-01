@@ -1,0 +1,6 @@
+{
+  "appId": "vn.e07.bando",
+  "appName": "Bản đồ E07",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
