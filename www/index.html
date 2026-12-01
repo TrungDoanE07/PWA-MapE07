@@ -1348,5 +1348,67 @@ try { applyMode(localStorage.getItem('che-do') === 'online' && hasKey() && navig
 
 setTimeout(offInit, 1500);   // nạp dữ liệu đường ngoại tuyến sau khi bản đồ đã hiện
 </script>
+<style>
+/* Bảng dưới kéo được */
+#sheet{padding-top:0;box-sizing:border-box}
+#sheet::before{display:none}
+#sheet .grip{position:sticky;top:0;z-index:2;height:28px;margin:0 -12px;background:#fff;touch-action:none;cursor:ns-resize}
+#sheet .grip::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c4c7cc}
+#sheet .stp-h{top:28px;touch-action:none}
+</style>
+<script>
+/* Bảng chi tiết đường đi: kéo thanh (hoặc dòng tiêu đề) để chỉnh chiều cao, thấp nhất còn 1 mục; chạm thanh để thu gọn / mở lại */
+(() => {
+  const sh = document.getElementById('sheet');
+  let height = null, mini = false, drag = null;   // height = null: dùng chiều cao mặc định
+  const grip = document.createElement('div');
+  grip.className = 'grip'; grip.setAttribute('role', 'button'); grip.setAttribute('tabindex', '0'); grip.setAttribute('aria-label', 'Kéo để chỉnh chiều cao, chạm để thu gọn hoặc mở rộng');
+
+  const first = () => sh.querySelector('.stp.sel, .alt.sel') || sh.querySelector('.stp, .alt, .msg');
+  const headH = () => grip.offsetHeight + (sh.querySelector('.stp-h') ? sh.querySelector('.stp-h').offsetHeight : 0);
+  const minH = () => { const it = first(); return headH() + (it ? it.offsetHeight : 40) + (parseFloat(getComputedStyle(sh).paddingBottom) || 0); };
+  const maxH = () => Math.max(minH(), window.innerHeight - 90);
+  const sync = () => document.documentElement.style.setProperty('--sh', sh.hidden ? '0px' : sh.offsetHeight + 'px');
+
+  function apply() {
+    if (sh.hidden) return;
+    if (mini) sh.style.maxHeight = minH() + 'px';
+    else sh.style.maxHeight = height ? Math.min(maxH(), Math.max(minH(), height)) + 'px' : '';
+    sync();
+  }
+  function showCurrent() { const it = first(); if (it) sh.scrollTop += it.getBoundingClientRect().top - sh.getBoundingClientRect().top - headH(); }
+  function toggle() { mini = !mini; if (!mini && height && height <= minH() + 20) height = null; apply(); if (mini) showCurrent(); }
+
+  sh.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.grip, .stp-h') || e.target.closest('button') || e.button > 0) return;
+    drag = { y: e.clientY, h: sh.offsetHeight, moved: false, grip: !!e.target.closest('.grip') };
+    sh.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  sh.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dy = drag.y - e.clientY;
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    drag.moved = true; mini = false;
+    height = Math.min(maxH(), Math.max(minH(), drag.h + dy));
+    apply();
+  });
+  const end = e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (e.type === 'pointercancel') return;
+    if (!d.moved) { if (d.grip) toggle(); return; }
+    if (height <= minH() + 20) { mini = true; apply(); showCurrent(); }   // kéo sát đáy = thu gọn còn 1 mục
+  };
+  sh.addEventListener('pointerup', end);
+  sh.addEventListener('pointercancel', end);
+  grip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+
+  function refresh() { if (sh.firstChild && sh.firstChild !== grip) { sh.insertBefore(grip, sh.firstChild); apply(); if (mini) showCurrent(); } else apply(); }
+  new MutationObserver(refresh).observe(sh, { childList: true });
+  new MutationObserver(apply).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', apply);
+  refresh();
+})();
+</script>
 </body>
 </html>
