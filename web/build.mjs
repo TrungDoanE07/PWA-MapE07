@@ -62,13 +62,13 @@ const png = fs.readFileSync(icon), w = png.readUInt32BE(16), h = png.readUInt32B
 if (w !== h || w < 192) console.warn(`CHÚ Ý: biểu tượng ${w}x${h}. Android cần ảnh vuông từ 192px (nên 512px): đặt vào assets/icon.png.`);
 for (const n of ['app-icon.png', 'icon-192.png']) fs.writeFileSync(path.join(dist, n), png);
 fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
-  name: 'Bản đồ E07', short_name: 'Bản đồ E07', lang: 'vi', start_url: './', scope: './', display: 'standalone',
+  name: 'Bản đồ E07', short_name: 'Bản đồ E07', lang: 'vi', start_url: './', scope: './', display: 'fullscreen', display_override: ['fullscreen', 'standalone'],
   background_color: '#ffffff', theme_color: '#0f766e', icons: [{ src: 'app-icon.png', sizes: `${w}x${h}`, type: 'image/png', purpose: 'any' }]
 }));
 
 let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 if (!html.includes('</body>') || !html.includes('</head>')) fail('index.html thiếu </head> hoặc </body>');
-html = html.replace('</head>', () => '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="Bản đồ E07">\n</head>');
+html = html.replace('</head>', () => '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Bản đồ E07">\n</head>');
 const at = html.lastIndexOf('</body>');
 html = html.slice(0, at) + '<script src="pwa.js"></script>\n' + html.slice(at);
 fs.writeFileSync(path.join(dist, 'index.html'), html);

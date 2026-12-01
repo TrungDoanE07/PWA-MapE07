@@ -1,19 +1,13 @@
-/* Phần riêng của web app: cài ra màn hình chính và tải dữ liệu ngoại tuyến. Bản APK không dùng tệp này. */
+/* Phần riêng của web app: tự tải dữ liệu ngoại tuyến, chỉ hiện tiến độ khi đang tải. Bản APK không dùng tệp này. */
 (() => {
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (!('serviceWorker' in navigator) || !window.caches) return;
   navigator.serviceWorker.register('sw.js');
 
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10000;background:#fff;color:#1f2a2e;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.35);padding:12px;font-size:14px;line-height:1.4;max-width:460px;margin:auto';
-  const show = (text, buttons = []) => {
-    bar.textContent = text;
-    buttons.forEach(([label, fn]) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'margin:8px 8px 0 0;padding:8px 12px'; b.onclick = fn; bar.appendChild(b); });
-    document.body.appendChild(bar);
-  };
+  bar.style.pointerEvents = 'none';
+  const show = text => { bar.textContent = text; if (!bar.isConnected) document.body.appendChild(bar); };
   const hide = () => bar.remove();
-  const close = ['Đóng', hide];
   const sha1 = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-1', buf))].map(x => x.toString(16).padStart(2, '0')).join('');
   const manifest = async () => (await fetch('offline-files.json', { cache: 'no-store' })).json();
   const mark = () => caches.open('e07mark');
@@ -24,13 +18,13 @@
     return true;
   };
 
-  let busy = false;
-  async function download(asked) {
+  let busy = false, retry = null;
+  async function download() {
     if (busy) return; busy = true;
     try {
       if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();   // xin trình duyệt đừng tự xóa
       const m = await manifest(), name = 'e07-' + m.ver, before = await activeName();
-      if (before === name && await complete(name, m)) { if (asked) show('Đã đủ dữ liệu ngoại tuyến, đang là bản mới nhất.', [close]); return; }
+      if (before === name && await complete(name, m)) return;   // đã đủ: không hiện gì
       const cache = await caches.open(name), old = before && before !== name ? await caches.open(before) : null;
       const list = Object.entries(m.files); let done = 0, next = 0, failed = null;
       const worker = async () => {
@@ -58,41 +52,18 @@
       if (failed) throw failed;
       await (await mark()).put('active', new Response(name));   // chỉ đổi bản khi đã đủ tệp
       await Promise.all((await caches.keys()).filter(k => k.startsWith('e07-') && k !== name).map(k => caches.delete(k)));
-      show(old ? 'Đã tải bản mới.' : 'Xong. Bản đồ dùng được khi không có mạng.', old ? [['Mở lại', () => location.reload()], ['Để sau', hide]] : [close]);
-    } catch (e) {
-      show('Chưa tải xong: ' + e.message + '. Phần đã tải được giữ lại.', [['Tải tiếp', () => download(true)], close]);
+      hide();   // xong thì im lặng; bản mới được dùng ở lần mở sau
+    } catch (e) {   // phần đã tải được giữ lại, tự thử tiếp
+      if (bar.isConnected) show('Đang chờ mạng để tải tiếp dữ liệu…');
+      clearTimeout(retry); retry = setTimeout(start, 15000);
     } finally { busy = false; }
   }
 
-  async function check() {
-    if (ios && !standalone) { show('iPhone/iPad: mở bằng Safari, bấm Chia sẻ → “Thêm vào MH chính”, rồi mở từ biểu tượng mới để tải dữ liệu.', [['Đã hiểu', hide]]); return; }
-    if (!navigator.onLine) {
-      if (!await activeName()) show('Chưa tải dữ liệu ngoại tuyến. Hãy mở lại khi có mạng.', [close]);
-      return;
-    }
-    try {
-      await navigator.serviceWorker.ready;
-      const have = await activeName();
-      if (have || standalone) await download(false);   // đã cài: tự tải và tự cập nhật
-      else show('Tải dữ liệu để dùng khi mất mạng (nên dùng Wi-Fi).', [['Tải ngay', () => download(true)], ['Để sau', hide]]);
-    } catch (e) { /* mạng chập chờn: bỏ qua */ }
+  async function start() {
+    if (!navigator.onLine) return;   // sự kiện 'online' sẽ gọi lại
+    await navigator.serviceWorker.ready;
+    await download();
   }
-
-  addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    const go = () => { hide(); e.prompt(); };
-    const menuBtn = document.getElementById('pwa-install');
-    if (menuBtn) { menuBtn.hidden = false; menuBtn.onclick = go; }
-  });
-
-  const menu = document.getElementById('lyr');   // thêm mục vào menu lớp
-  const box = document.createElement('div');
-  box.innerHTML = '<button class="lyr-fn" id="pwa-dl">Tải / kiểm tra dữ liệu ngoại tuyến</button><button class="lyr-fn" id="pwa-install" hidden>Cài ứng dụng ra màn hình chính</button>';
-  const keep = () => { if (menu.firstChild && box.parentNode !== menu) menu.appendChild(box); };
-  new MutationObserver(keep).observe(menu, { childList: true });
-  menu.appendChild(box);
-  box.querySelector('#pwa-dl').onclick = () => navigator.onLine ? download(true) : activeName().then(n => show(n ? 'Đang mất mạng. Dữ liệu ngoại tuyến đã có trên máy.' : 'Chưa có dữ liệu, cần mạng để tải.', [close]));
-
-  addEventListener('online', check);
-  check();
+  addEventListener('online', start);
+  start();
 })();
