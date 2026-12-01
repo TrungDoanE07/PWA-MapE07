@@ -1,1 +1,0 @@
-Chép vào thư mục này: roads.bin, roads.bin.gz, bando-3tinh.pmtiles và các file dữ liệu tỉnh (lam-dong.json, khanh-hoa.json, dak-lak.json, tinh.json...). Có thể xóa file txt này.

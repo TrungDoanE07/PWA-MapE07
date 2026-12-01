@@ -16,6 +16,28 @@ if (missing().length && fs.existsSync(path.join(root, 'tools/fetch-assets.mjs'))
   console.log('Thiếu thư viện, chạy tools/fetch-assets.mjs…');
   spawnSync(process.execPath, ['tools/fetch-assets.mjs'], { cwd: root, stdio: 'inherit' });
 }
+// Thư viện bản đồ: thiếu thì tải về www/lib (lấy phiên bản trong package.json nếu có)
+let pkg = {};
+try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch (e) { /* không có package.json */ }
+const deps = Object.assign({}, pkg.devDependencies, pkg.dependencies);
+const version = (name, def) => (/\d+\.\d+\.\d+/.exec(deps[name] || '') || [def])[0];
+for (const [name, file, def] of [['maplibre-gl', 'maplibre-gl.js', '4.7.1'], ['maplibre-gl', 'maplibre-gl.css', '4.7.1'], ['pmtiles', 'pmtiles.js', '3.2.1']]) {
+  const out = path.join(www, 'lib', file);
+  if (fs.existsSync(out)) continue;
+  const url = `${name}@${version(name, def)}/dist/${file}`;
+  let body = null, why = '';
+  for (const host of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
+    try {
+      const r = await fetch(host + url);
+      if (r.ok) { body = Buffer.from(await r.arrayBuffer()); break; }
+      why = 'mã ' + r.status;
+    } catch (e) { why = e.message; }
+  }
+  if (!body) fail('không tải được ' + url + ' (' + why + ')');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, body);
+  console.log('Đã tải ' + url);
+}
 if (missing().length) fail('thiếu tệp trong www/: ' + missing().join(', '));
 
 fs.rmSync(dist, { recursive: true, force: true });
