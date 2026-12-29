@@ -7,6 +7,7 @@ window.HQS = [
   { name: 'D2', tinh: 'Đắk Lắk',   ten: 'Tiểu Đoàn 2 (Tân An, Buôn Ma Thuột)',  lat: 12.698944, lng: 108.072306},
   { name: 'D3', tinh: 'Lâm Đồng',  ten: 'Tiểu Đoàn 3 (Đức Trọng)',              lat: 11.7570, lng: 108.3136 },
   { name: 'E07', tinh: 'Lâm Đồng',  ten: 'Trung Đoàn CSCĐ Số 7 (Tân An, BMT)',  lat: 12.701793, lng: 108.070763 },
+  { name: 'ĐNE07', tinh: 'Lâm Đồng',  ten: 'Đội Đặc Nhiệm E07 (Nam Gia Nghĩa, Đắk Nông )',  lat: 12.024148, lng: 107.686079 },
   //UBND
 ///// DAKLAK /////
   //1
